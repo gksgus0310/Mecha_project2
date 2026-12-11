@@ -1,0 +1,21 @@
+X: duty 50% → 정상속도 2.115 mm/s (부호 OK), tau ≈ 82 ms
+    최고속도 ≈ 4.23 mm/s,  FF_X  23.64  1.933   ← gains.conf에 복사
+Y: duty 50% → 정상속도 3.225 mm/s (부호 OK), tau ≈ 95 ms
+    최고속도 ≈ 6.45 mm/s,  FF_Y  15.50  1.467   ← gains.conf에 복사
+motor.txt 저장 (traj.py 속도 경고 기준)
+FF X 23.64 1.933 / Y 15.50 1.467
+  WARNING: axis speed > 80% of motor max 4.23 mm/s (motor.txt) -> PWM saturation likely, lower --vmax
+  WARNING: axis speed > 80% of motor max 4.23 mm/s (motor.txt) -> PWM saturation likely, lower --vmax
+[practice3 base poly]
+  tracking err max |X| 0.391, |Y| 0.264 mm; final X 0.000 Y 25.000
+  contour error max 72.4 um, RMS 39.7 um
+[practice3 base circle]
+  tracking err max |X| 0.367, |Y| 0.377 mm; final X 0.000 Y 0.000
+  contour error max 53.1 um, RMS 30.0 um
+[practice3 ff poly]
+  tracking err max |X| 0.028, |Y| 0.014 mm; final X 0.000 Y 25.000
+  contour error max 14.5 um, RMS 1.5 um
+[practice3 ff circle]
+  tracking err max |X| 0.006, |Y| 0.032 mm; final X 0.000 Y 0.000
+  contour error max 5.8 um, RMS 1.9 um
+REHEARSE_DONE

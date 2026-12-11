@@ -1,0 +1,19 @@
+X: duty 50% → 정상속도 3.168 mm/s (부호 OK), tau ≈ 63 ms
+    최고속도 ≈ 6.34 mm/s,  FF_X  15.78  0.999   ← gains.conf에 복사
+Y: duty 50% → 정상속도 2.690 mm/s (부호 OK), tau ≈ 156 ms
+    최고속도 ≈ 5.38 mm/s,  FF_Y  18.59  2.895   ← gains.conf에 복사
+motor.txt 저장 (traj.py 속도 경고 기준)
+FF X 15.78 0.999 / Y 18.59 2.895
+[practice2 base poly]
+  tracking err max |X| 0.253, |Y| 0.373 mm; final X 0.000 Y 25.000
+  contour error max 140.8 um, RMS 41.4 um
+[practice2 base circle]
+  tracking err max |X| 0.246, |Y| 0.543 mm; final X 0.000 Y 0.000
+  contour error max 55.0 um, RMS 29.9 um
+[practice2 ff poly]
+  tracking err max |X| 0.023, |Y| 0.018 mm; final X 0.000 Y 25.000
+  contour error max 16.5 um, RMS 2.2 um
+[practice2 ff circle]
+  tracking err max |X| 0.006, |Y| 0.050 mm; final X 0.000 Y 0.000
+  contour error max 6.3 um, RMS 2.1 um
+REHEARSE_DONE
