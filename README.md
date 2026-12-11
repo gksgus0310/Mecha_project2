@@ -21,7 +21,7 @@
 | `sim/` | PC 시뮬레이션용 wiringPi 대체 (강의 슬라이드 모터 모델, 216 edge, 가상 시간) |
 | `results_sim/` | 시뮬레이션 결과 (참고용, 답 아님) |
 | `hils_results/` | HILS 실측 결과 (1단계, FF 비교, 리허설) |
-| `ff_compare.sh`, `rehearse.sh` | FF 전후 비교, 펌웨어 바꾼 뒤 리허설 |
+| `ff_compare.sh`, `pid_compare.sh`, `rehearse.sh` | FF 전후 비교, P/PID/PD 비교, 펌웨어 바꾼 뒤 리허설 |
 
 배선과 단위는 실습 11과 같다. 모터1(X)은 엔코더 17/27, PWM 19/26. 모터2(Y)는 엔코더 23/24, PWM 20/21. Reset은 25번이고 제어주기는 10 ms다. 피치가 1 mm이므로 **1 rev = 1 mm**로 본다.
 
