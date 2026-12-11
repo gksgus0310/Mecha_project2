@@ -1,5 +1,6 @@
 # 메카트로닉스 2차 프로젝트: 2축 XY 테이블 제어 (C + Python)
 
+> **현장(2단계)용 간단 버전은 [simple/](simple/README.md)** (파일 3개: `xy.c`, `path.py`, `plot.py`).
 > **HILS 실측 결과는 [RESULTS.md](RESULTS.md)** (1단계 답, 피드포워드 전후 비교, 연습 펌웨어 3종 리허설). 데이터와 그래프는 `hils_results/`.
 
 1차 프로젝트 코드(`AUTO_CONTROL_PROJ.c`, `AUTO_TUNE_PROJ.py` 등)를 그대로 쓰고, 2축 제어기와 궤적 생성기를 더한 구성이다.
