@@ -20,7 +20,7 @@
   S           여기서 한 번 정지
   꺾이는 곳(접선 방향이 1° 넘게 바뀌는 곳)에서는 자동으로 정지했다 출발한다. 매끈하게 이어지면 멈추지 않는다.
   예) "C10,0"  원 / "L20,0 A20,10,180 L0,20 A0,10,180"  트랙 모양 / "L50,0 L50,50 L0,50 L0,0"  사각형
-옵션: --vmax 경로 최고속도 mm/s (기본 4), --amax 경로 가속도 mm/s^2 (기본 20),
+옵션: --vmax 경로 최고속도 mm/s, --amax 경로 가속도 mm/s^2 (안 주면: 4 / 20, motor.txt가 있으면 모터에 맞춰 자동으로 낮춤),
       --duration 전체 이동 시간 s (주면 vmax를 자동으로 맞춤, 예: "원을 10초에 그려라"),
       --time (step/velstep 유지 시간), --name 파일 이름, --turns (원 바퀴 수), --motor-vmax (경고 기준, 기본 6.45)
 
@@ -177,14 +177,26 @@ def make_for_duration(moves, duration, amax):
     return data, hi
 
 
-def motor_vmax(default):
-    """ident.py가 남긴 motor.txt가 있으면 두 축 중 느린 최고속도"""
+def motor_info():
+    """ident.py가 남긴 motor.txt: (두 축 중 느린 최고속도, 큰 tau). 없으면 None"""
     f = Path(__file__).parent / "motor.txt"
-    if f.exists():
-        v = [float(line.split()[1]) for line in f.read_text().splitlines() if line.strip()]
-        if v:
-            return min(v), "motor.txt"
-    return default, "default"
+    if not f.exists():
+        return None
+    rows = [line.split() for line in f.read_text().splitlines() if line.strip()]
+    vm = min(float(r[1]) for r in rows)
+    tau = max((float(r[2]) for r in rows if len(r) > 2), default=0.0)
+    return vm, tau
+
+
+def auto_limits(info):
+    """모터가 따라갈 수 있는 경로 속도·가속도: 출력 KV*(v + tau*a) <= 90 %, 속도는 최고속도의 60 %"""
+    vmax, amax = 4.0, 20.0
+    if info:
+        vm, tau = info
+        vmax = min(vmax, 0.6 * vm)
+        if tau > 0:
+            amax = min(amax, max(2.0, (0.9 * vm - vmax) / tau))
+    return vmax, amax
 
 
 def save(name, data, info=""):
@@ -209,8 +221,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("kind", choices=["step", "trap", "line", "poly", "circle", "velstep", "path"])
     ap.add_argument("args", nargs="*")
-    ap.add_argument("--vmax", type=float, default=4.0)
-    ap.add_argument("--amax", type=float, default=20.0)
+    ap.add_argument("--vmax", type=float, default=None)
+    ap.add_argument("--amax", type=float, default=None)
     ap.add_argument("--time", type=float, default=None)
     ap.add_argument("--name", default=None)
     ap.add_argument("--start", default="0,0")
@@ -221,6 +233,13 @@ def main():
     ap.add_argument("--duration", type=float, default=None)
     o = ap.parse_args()
     info = ""
+    minfo = motor_info()
+    av, aa = auto_limits(minfo)
+    if o.vmax is None:
+        o.vmax = av
+    if o.amax is None:
+        o.amax = aa
+    print(f"  vmax {o.vmax:.2f} mm/s, amax {o.amax:.1f} mm/s^2" + (" (motor.txt 기준 자동)" if minfo else " (기본값)"))
 
     def build(moves, start=(0.0, 0.0)):
         nonlocal info
@@ -273,9 +292,14 @@ def main():
         info = f"(r {r:g} mm, centripetal a {o.vmax ** 2 / r:.2f} mm/s^2)"
 
     _, vx, vy = save(name, data, info)
-    mv, src = (o.motor_vmax, "option") if o.motor_vmax else motor_vmax(6.45)
+    mv, tau, src = (o.motor_vmax, 0.0, "option") if o.motor_vmax else ((*minfo, "motor.txt") if minfo else (6.45, 0.0, "default"))
     if max(vx, vy) > 0.8 * mv:
         print(f"  WARNING: axis speed > 80% of motor max {mv:.2f} mm/s ({src}) -> PWM saturation likely, lower --vmax")
+    if tau > 0:
+        ax = np.abs(data[0][:, 5:7]).max()
+        need = (max(vx, vy) + tau * ax) / mv * 100
+        if need > 95:
+            print(f"  WARNING: needs about {need:.0f}% PWM (speed + tau*accel) -> saturation, lower --vmax/--amax or longer --duration")
 
 
 if __name__ == "__main__":

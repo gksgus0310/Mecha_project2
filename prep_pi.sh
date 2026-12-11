@@ -18,8 +18,8 @@ python3 -c "import docx" 2>/dev/null || pip install python-docx --break-system-p
     || echo "python-docx 설치 실패: 답안지는 PC에서 make_answer.py로 만들 것"
 
 make pi
-echo "== 개환 50 % 2초: 부호와 최고속도 확인"
-f=$(sudo ./XY_CONTROL ident 50 2 | tee /dev/stderr | tail -1 | awk '{print $NF}')
+echo "== 개환 50 % 3초: 부호, 최고속도, tau 확인"
+f=$(sudo ./XY_CONTROL ident 50 3 | tee /dev/stderr | tail -1 | awk '{print $NF}')
 mkdir -p results/ident && mv "$f" results/ident/
 python3 ident.py "results/ident/$f"
 echo

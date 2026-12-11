@@ -18,10 +18,10 @@ fi
 python3 traj.py step 10 10 --time 3
 python3 traj.py velstep 3 3 --time 3
 python3 traj.py step 50 50
-python3 traj.py trap 50
-python3 traj.py line 0,0 50,50
-python3 traj.py poly 0,0 50,50 0,25
-python3 traj.py circle --start 0,0 --center 10,0
+python3 traj.py trap 50 --vmax 4 --amax 20
+python3 traj.py line 0,0 50,50 --vmax 4 --amax 20
+python3 traj.py poly 0,0 50,50 0,25 --vmax 4 --amax 20
+python3 traj.py circle --start 0,0 --center 10,0 --vmax 4 --amax 20
 
 run() {
     local name=$1; shift

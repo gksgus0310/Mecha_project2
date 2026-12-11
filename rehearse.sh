@@ -10,7 +10,7 @@ rm -rf "$R"; mkdir -p "$R"
 make -s pi
 [ -f motor.txt ] && cp motor.txt "$R/motor.txt.bak"
 
-f=$(sudo ./XY_CONTROL ident 50 2 | tail -1 | awk '{print $NF}')
+f=$(sudo ./XY_CONTROL ident 50 3 | tail -1 | awk '{print $NF}')
 mv "$f" "$R/"
 python3 ident.py "$R/$f" | tee "$R/ident.txt"
 cp motor.txt "$R/motor.txt"
