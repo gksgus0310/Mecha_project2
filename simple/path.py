@@ -47,6 +47,7 @@ PATH = [("L", 50, 50), ("L", 0, 25)]       # 예 1: (0,0)→(50,50)→(0,25)
 
 VMAX = 3.0    # 경로 최고속도 [mm/s].  모터 최고속도(ident)의 60 % 이하로. 넘으면 PWM 포화 → 오차 급증
 AMAX = 15.0   # 경로 가속도 [mm/s^2]. KV × (VMAX + tau × AMAX) < 90 % 가 되게 (tau, KV는 ident 결과)
+DMAX = AMAX   # 경로 감속도 [mm/s^2]. 기본은 가속도와 같음 (대칭). 예) DMAX = 30 → 빨리 정지
 #   예) "원을 정확히 T초에 그려라" → 원 둘레 2πR을 등속으로 T초: VMAX ≈ 2πR / T (가감속 시간만큼 약간 크게)
 #   예) "속도 v mm/s로 이동하라" → VMAX = v
 
@@ -55,16 +56,16 @@ DT = 0.01     # 제어주기 10 ms (xy.c와 같아야 함, 고정)
 
 def trapezoid(L):
     """길이 L [mm]을 사다리꼴 속도로 가는 거리 s, 속도 v, 가속도 a 배열 (10 ms 간격).
-    너무 짧아서 VMAX에 못 닿으면 꼭대기가 뾰족한 삼각형 프로파일이 된다."""
-    v = min(VMAX, math.sqrt(L * AMAX))        # 실제 최고속도: 가속만 하다 바로 감속해도 L을 다 쓰면 삼각형
-    ta = v / AMAX                             # 가속(=감속) 시간
-    T = 2 * ta + (L - v * ta) / v             # 전체 시간 = 가속 + 등속 + 감속
+    너무 짧아서 VMAX에 못 닿으면 꼭대기가 뾰족한 삼각형 프로파일이 된다. 가속은 AMAX, 감속은 DMAX."""
+    v = min(VMAX, math.sqrt(2 * L * AMAX * DMAX / (AMAX + DMAX)))   # 실제 최고속도: 가속만 하다 바로 감속해도 L을 다 쓰면 삼각형
+    ta, td = v / AMAX, v / DMAX               # 가속 시간, 감속 시간
+    T = ta + td + (L - v * ta / 2 - v * td / 2) / v   # 전체 시간 = 가속 + 감속 + 등속(남은 거리 / 속도)
     t = np.append(np.arange(0, T, DT), T)     # 0, 0.01, 0.02, ... , T (마지막 점은 정확히 끝)
     s = np.where(t < ta, 0.5 * AMAX * t**2,                                   # 가속 구간: s = ½at²
-        np.where(t < T - ta, 0.5 * v * ta + v * (t - ta),                     # 등속 구간
-                 L - 0.5 * AMAX * (T - t)**2))                                # 감속 구간 (끝에서 거꾸로)
-    vel = np.where(t < ta, AMAX * t, np.where(t < T - ta, v, AMAX * (T - t)))
-    acc = np.where(t < ta, AMAX, np.where(t < T - ta, 0.0, -AMAX))
+        np.where(t < T - td, 0.5 * v * ta + v * (t - ta),                     # 등속 구간
+                 L - 0.5 * DMAX * (T - t)**2))                                # 감속 구간 (끝에서 거꾸로)
+    vel = np.where(t < ta, AMAX * t, np.where(t < T - td, v, DMAX * (T - t)))
+    acc = np.where(t < ta, AMAX, np.where(t < T - td, 0.0, -DMAX))
     return s, vel, acc
 
 

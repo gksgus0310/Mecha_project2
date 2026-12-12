@@ -164,12 +164,13 @@ class App:
         self.autofit = tk.BooleanVar(value=True)
         vm, am = traj.auto_limits(traj.motor_info())
         self.vmax, self.amax = tk.StringVar(value=f"{vm:g}"), tk.StringVar(value=f"{am:g}")
+        self.dmax = tk.StringVar(value="")          # 비우면 amax와 같음
         self.duration = tk.StringVar(value="")
         self.name = tk.StringVar(value="gui_path")
         for d in self.vars.values():
             for var in d.values():
                 var.trace_add("write", lambda *a: self.schedule())
-        for var in (self.rel, self.vmax, self.amax):
+        for var in (self.rel, self.vmax, self.amax, self.dmax):
             var.trace_add("write", lambda *a: self.schedule())
         self.kind.trace_add("write", lambda *a: (self.build_form(), self.schedule()))
         self.build_ui()
@@ -237,12 +238,13 @@ class App:
 
         sp = ttk.LabelFrame(right, text="속도 (traj.py와 같은 사다리꼴)", padding=4)
         sp.pack(fill=tk.X, pady=(6, 0))
-        for i, (t, var) in enumerate([("vmax [mm/s]", self.vmax), ("amax [mm/s²]", self.amax),
+        for i, (t, var) in enumerate([("vmax [mm/s]", self.vmax), ("amax 가속도 [mm/s²]", self.amax),
+                                      ("dmax 감속도 [mm/s²] (비우면 amax)", self.dmax),
                                       ("총 시간 [s] (저장할 때만, 비우면 vmax)", self.duration)]):
             ttk.Label(sp, text=t).grid(row=i, column=0, sticky="w")
             ttk.Entry(sp, textvariable=var, width=10).grid(row=i, column=1, sticky="e")
         ttk.Checkbutton(sp, text="그래프 자동 맞춤", variable=self.autofit,
-                        command=self.schedule).grid(row=3, column=0, columnspan=2, sticky="w")
+                        command=self.schedule).grid(row=4, column=0, columnspan=2, sticky="w")
 
         self.info = ttk.Label(right, text="", wraplength=330, justify="left")
         self.info.pack(fill=tk.X, pady=(6, 0))
@@ -393,6 +395,16 @@ class App:
             self.root.after_cancel(self.job)
         self.job = self.root.after(250, self.refresh)
 
+    def get_dmax(self):
+        """감속도 칸: 비우면 None (= amax와 같음)"""
+        s = self.dmax.get().strip()
+        if not s:
+            return None
+        d = traj.num(s)
+        if d <= 0:
+            raise ValueError
+        return d
+
     def committed_text(self):
         return " ".join(r[0] for r in build_rows(self.items))
 
@@ -400,10 +412,12 @@ class App:
         self.job = None
         try:
             vmax, amax = traj.num(self.vmax.get()), traj.num(self.amax.get())
+            self.get_dmax()
             if vmax <= 0 or amax <= 0:
                 raise ValueError
         except Exception:
-            self.info.config(text="vmax, amax는 0보다 큰 숫자로 넣어 주세요", foreground="#c00000")
+            self.info.config(text="vmax, amax, dmax는 0보다 큰 숫자로 넣어 주세요 (dmax는 비워도 됨)",
+                             foreground="#c00000")
             return
         try:
             rows = build_rows(self.items)
@@ -470,7 +484,7 @@ class App:
             try:
                 moves, msg = quiet(traj.parse_path, text)
                 if moves:
-                    data, _ = quiet(traj.make, moves, vmax, amax)
+                    data, _ = quiet(traj.make, moves, vmax, amax, dmax=self.get_dmax())
                     stops = [m[-1].at(m[-1].length)[0] for m in moves[:-1]]
                     if stops:
                         st = np.array(stops)
@@ -524,6 +538,8 @@ class App:
     # ------------------------------------------------------------------ 결과
     def copy(self):
         cmd = f'python3 traj.py path "{self.committed_text()}" --vmax {self.vmax.get()} --amax {self.amax.get()}'
+        if self.dmax.get().strip():
+            cmd += f" --dmax {self.dmax.get().strip()}"
         if self.duration.get().strip():
             cmd += f" --duration {self.duration.get().strip()}"
         self.root.clipboard_clear()
@@ -541,10 +557,11 @@ class App:
             self.root.config(cursor="watch")
             self.root.update()
             if self.duration.get().strip():
-                (data, v), _ = quiet(traj.make_for_duration, moves, traj.num(self.duration.get()), amax)
+                (data, v), _ = quiet(traj.make_for_duration, moves, traj.num(self.duration.get()), amax,
+                                     self.get_dmax())
                 extra = f"\n총 시간에 맞춘 vmax {v:.3f} mm/s"
             else:
-                data, _ = quiet(traj.make, moves, vmax, amax)
+                data, _ = quiet(traj.make, moves, vmax, amax, dmax=self.get_dmax())
                 extra = ""
             (f, _, _), _ = quiet(traj.save, name, data)
         except Exception as e:

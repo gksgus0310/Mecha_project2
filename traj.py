@@ -30,6 +30,7 @@
       "F10*cos(t)|10*sin(2*t)/2|0|2*pi"   8자 (리사주). 시작점 (10,0)까지는 직선으로 먼저 감
   t 범위에 음수를 쓰려면 괄호: "F...|...|(-pi)|pi"
 옵션: --vmax 경로 최고속도 mm/s, --amax 경로 가속도 mm/s^2 (안 주면: 4 / 20, motor.txt가 있으면 모터에 맞춰 자동으로 낮춤),
+      --dmax 감속도 mm/s^2 (안 주면 amax와 같음. 예: --amax 10 --dmax 30 → 천천히 출발, 빨리 정지),
       --duration 전체 이동 시간 s (주면 vmax를 자동으로 맞춤, 예: "원을 10초에 그려라"),
       --time (step/velstep 유지 시간), --name 파일 이름, --turns (원 바퀴 수), --motor-vmax (경고 기준, 기본 6.45)
 
@@ -191,18 +192,20 @@ class Curve:
         return out or [self]
 
 
-def trapezoid(L, vmax, amax):
-    """길이 L을 사다리꼴(짧으면 삼각형) 속도로: 0.01 s 샘플의 s, v, a 배열"""
+def trapezoid(L, vmax, amax, dmax=None):
+    """길이 L을 사다리꼴(짧으면 삼각형) 속도로: 0.01 s 샘플의 s, v, a 배열.
+    가속도 amax, 감속도 dmax (안 주면 amax와 같음 = 대칭 사다리꼴)"""
     if L <= 0:
         return np.zeros(1), np.zeros(1), np.zeros(1)
-    if L < vmax ** 2 / amax:            # 최고속도에 못 닿음 → 삼각형
-        vp = math.sqrt(L * amax)
-        ta, tc = vp / amax, 0.0
+    d = amax if dmax is None else dmax
+    if L < vmax ** 2 / (2 * amax) + vmax ** 2 / (2 * d):   # 가속 거리 + 감속 거리 > L → 최고속도에 못 닿음 → 삼각형
+        vp = math.sqrt(2 * L * amax * d / (amax + d))
+        tc = 0.0
     else:
         vp = vmax
-        ta = vmax / amax
-        tc = (L - vmax * ta) / vmax
-    T = 2 * ta + tc
+        tc = (L - vp ** 2 / (2 * amax) - vp ** 2 / (2 * d)) / vp   # 등속 거리 / 속도
+    ta, td = vp / amax, vp / d          # 가속 시간, 감속 시간
+    T = ta + td + tc
     t = np.arange(int(math.ceil(T / DT)) + 1) * DT
     t = np.minimum(t, T)
     s, v, a = np.empty_like(t), np.empty_like(t), np.empty_like(t)
@@ -210,13 +213,13 @@ def trapezoid(L, vmax, amax):
     dec = ~(acc | cru)
     s[acc], v[acc], a[acc] = 0.5 * amax * t[acc] ** 2, amax * t[acc], amax
     s[cru], v[cru], a[cru] = 0.5 * vp * ta + vp * (t[cru] - ta), vp, 0.0
-    td = T - t[dec]
-    s[dec], v[dec], a[dec] = L - 0.5 * amax * td ** 2, amax * td, -amax
+    tr = T - t[dec]                     # 끝까지 남은 시간 (감속은 끝점에서 거꾸로)
+    s[dec], v[dec], a[dec] = L - 0.5 * d * tr ** 2, d * tr, -d
     s[-1], v[-1], a[-1] = L, 0.0, 0.0
     return s, v, a
 
 
-def make(moves, vmax=4.0, amax=20.0, start=(0.0, 0.0)):
+def make(moves, vmax=4.0, amax=20.0, start=(0.0, 0.0), dmax=None):
     """moves: [[세그먼트, ...], ...]. move 하나는 사다리꼴 한 번(중간에 안 멈춤), move 사이에서는 정지.
     보간 전 가감속(ADBI): 경로 길이 s(t)를 먼저 사다리꼴로 만들고 s를 x, y로 나눈다."""
     first = moves[0][0]
@@ -226,7 +229,7 @@ def make(moves, vmax=4.0, amax=20.0, start=(0.0, 0.0)):
     rows, path = [], []
     for m, segs in enumerate(moves):
         L = sum(g.length for g in segs)
-        s, v, a = trapezoid(L, vmax, amax)
+        s, v, a = trapezoid(L, vmax, amax, dmax)
         bounds = np.cumsum([0] + [g.length for g in segs])
         for k in range(0 if m == 0 else 1, len(s)):        # 앞 move 끝점과 겹치는 첫 샘플 생략
             i = min(np.searchsorted(bounds, s[k], side="right") - 1, len(segs) - 1)
@@ -301,14 +304,14 @@ def curvature_note(moves, vmax):
     return f"(min radius {r:.2f} mm, centripetal a {vmax ** 2 / r:.2f} mm/s^2 at vmax) "
 
 
-def make_for_duration(moves, duration, amax):
+def make_for_duration(moves, duration, amax, dmax=None):
     """전체 시간이 duration이 되도록 vmax를 이분법으로 찾는다"""
     lo, hi = 1e-3, 100.0
     for _ in range(60):
         mid = (lo + hi) / 2
-        T = make(moves, mid, amax)[0][-1, 0]
+        T = make(moves, mid, amax, dmax=dmax)[0][-1, 0]
         lo, hi = (mid, hi) if T > duration else (lo, mid)
-    data = make(moves, hi, amax)
+    data = make(moves, hi, amax, dmax=dmax)
     if abs(data[0][-1, 0] - duration) > 0.05:
         print(f"  NOTE: {duration} s not reachable with amax {amax}; got {data[0][-1, 0]:.2f} s (raise --amax)")
     return data, hi
@@ -360,6 +363,7 @@ def main():
     ap.add_argument("args", nargs="*")
     ap.add_argument("--vmax", type=float, default=None)
     ap.add_argument("--amax", type=float, default=None)
+    ap.add_argument("--dmax", type=float, default=None)
     ap.add_argument("--time", type=float, default=None)
     ap.add_argument("--name", default=None)
     ap.add_argument("--start", default="0,0")
@@ -376,15 +380,16 @@ def main():
         o.vmax = av
     if o.amax is None:
         o.amax = aa
-    print(f"  vmax {o.vmax:.2f} mm/s, amax {o.amax:.1f} mm/s^2" + (" (motor.txt 기준 자동)" if minfo else " (기본값)"))
+    print(f"  vmax {o.vmax:.2f} mm/s, amax {o.amax:.1f} mm/s^2" + (" (motor.txt 기준 자동)" if minfo else " (기본값)")
+          + (f", dmax {o.dmax:.1f} mm/s^2" if o.dmax else ""))
 
     def build(moves, start=(0.0, 0.0)):
         nonlocal info
         if o.duration:
-            data, v = make_for_duration(moves, o.duration, o.amax)
+            data, v = make_for_duration(moves, o.duration, o.amax, o.dmax)
             info += f"(vmax set to {v:.3f} mm/s for {o.duration} s) "
             return data
-        return make(moves, o.vmax, o.amax, start=start)
+        return make(moves, o.vmax, o.amax, start=start, dmax=o.dmax)
 
     if o.kind == "step":
         X, Y = float(o.args[0]), float(o.args[1])
