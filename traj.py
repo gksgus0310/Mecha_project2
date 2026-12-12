@@ -45,12 +45,12 @@ class Line:
     def __init__(self, p0, p1):
         self.p0, self.p1 = np.array(p0, float), np.array(p1, float)
         d = self.p1 - self.p0
-        self.length = float(np.hypot(*d))
-        self.t = d / self.length if self.length > 0 else np.zeros(2)
+        self.length = float(np.hypot(*d) if d.size == 2 else np.linalg.norm(d))
+        self.t = d / self.length if self.length > 0 else np.zeros_like(d)
 
     def at(self, s):
         """s: 이 선분 위 거리 → (위치, 단위접선, 곡률벡터)"""
-        return self.p0 + self.t * s, self.t, np.zeros(2)
+        return self.p0 + self.t * s, self.t, np.zeros_like(self.t)
 
     def dense(self, step=0.05):
         n = max(2, int(math.ceil(self.length / step)) + 1)
@@ -217,9 +217,32 @@ def pt(text):
     return float(x), float(y)
 
 
+def xyz_requested(options):
+    kind = options.kind
+    if options.xyz or kind in ("arc", "helix", "curve"):
+        return True
+    if kind in ("step", "velstep"):
+        return len(options.args) > 2
+    if kind == "trap":
+        return options.axis == "z"
+    if kind in ("line", "poly"):
+        return any(value.count(",") >= 2 for value in options.args)
+    if kind == "circle":
+        return options.plane is not None or any(
+            value.count(",") >= 2 for value in (options.start, options.center)
+        )
+    if kind == "path":
+        # A(cx,cy,deg) and C(cx,cy,turns) are ambiguous in XY. Use --xyz for those.
+        tokens = " ".join(options.args).replace(";", " ").split()
+        return any(token.upper().startswith("L") and token.count(",") == 2 or
+                   token.upper().startswith(("A", "C")) and token.count(",") > 2
+                   for token in tokens)
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("kind", choices=["step", "trap", "line", "poly", "circle", "velstep", "path"])
+    ap.add_argument("kind", choices=["step", "trap", "line", "poly", "circle", "velstep", "path", "arc", "helix", "curve"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--vmax", type=float, default=None)
     ap.add_argument("--amax", type=float, default=None)
@@ -231,7 +254,23 @@ def main():
     ap.add_argument("--cw", action="store_true")
     ap.add_argument("--motor-vmax", type=float, default=None)
     ap.add_argument("--duration", type=float, default=None)
-    o = ap.parse_args()
+    ap.add_argument("--xyz", action="store_true", help="explicitly use XYZ geometry")
+    ap.add_argument("--axis", choices="xyz", help="select the trap axis in XYZ mode")
+    ap.add_argument("--plane", help="XY, XZ, YZ, or normal nx,ny,nz")
+    ap.add_argument("--sweep", type=float, help="arc sweep in degrees")
+    ap.add_argument("--rise", type=float, default=5.0, help="helix height in mm")
+    ap.add_argument("--parameter-range", type=float, nargs=2, default=(0.0, 2 * math.pi))
+    # argparse treats comma coordinates beginning with a minus as options by default.
+    ap._negative_number_matcher = re.compile(r"^-(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:,[^\s]+)?$")
+    o = ap.parse_intermixed_args()
+    if xyz_requested(o):
+        from traj_3axis import run_cli
+        try:
+            return run_cli(o)
+        except (ValueError, ArithmeticError, SyntaxError, TypeError) as exc:
+            ap.error(str(exc))
+    if o.axis is not None:
+        ap.error("use --xyz to select the X or Y trap axis")
     info = ""
     minfo = motor_info()
     av, aa = auto_limits(minfo)

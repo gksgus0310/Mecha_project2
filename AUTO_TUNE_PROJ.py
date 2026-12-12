@@ -21,10 +21,27 @@ import PROJECT_SCORE as ps          # Project score program (PROJECT_SCORE modul
 
 os.chdir(Path(__file__).parent)     # Work in this file's folder (AUTO_CONTROL_PROJ, CSV files)
 
-if not Path("AUTO_CONTROL_PROJ").exists():     # Program not built yet
-    print("Error: AUTO_CONTROL_PROJ not found. Build it first:")
-    print("  gcc -o AUTO_CONTROL_PROJ AUTO_CONTROL_PROJ.c -lwiringPi")
-    exit()
+TUNING_Z = os.environ.get("TUNE_AXIS") == "3"
+SIMULATING = TUNING_Z and os.environ.get("TUNE_SIM") == "1"
+MOTOR_PROGRAM = "AUTO_CONTROL_PROJ"
+if TUNING_Z:
+    MOTOR_PROGRAM += "_Z_SIM" if SIMULATING else "_Z"
+    if os.name == "nt":
+        MOTOR_PROGRAM += ".exe"
+try:
+    TUNE_BUDGET = float(os.environ.get("TUNE_BUDGET", "60")) if TUNING_Z else 60.0
+except ValueError:
+    raise SystemExit("TUNE_BUDGET must be a number in seconds.") from None
+if not math.isfinite(TUNE_BUDGET) or TUNE_BUDGET <= 10:
+    raise SystemExit("TUNE_BUDGET must exceed 10 seconds.")
+
+if not Path(MOTOR_PROGRAM).is_file():     # Program not built yet
+    print(f"Error: {MOTOR_PROGRAM} not found. Build it first:")
+    if TUNING_Z:
+        print("  make sim-axis3" if SIMULATING else "  make axis3")
+    else:
+        print("  gcc -o AUTO_CONTROL_PROJ AUTO_CONTROL_PROJ.c -lwiringPi")
+    raise SystemExit(1)
 
 # ===== Settings for running the motor =====
 ENC_PER_REV = 216   # Encoder counts per 1 rev
@@ -34,7 +51,11 @@ csv_files = []      # CSV files of all runs (for the graph)
 def run_motor(reference, gains, max_time):
     """Run AUTO_CONTROL_PROJ once and return the CSV file name.
     reference: target position [rev], gains: [P, I, D], max_time: run time [s]"""
-    command = ["sudo", "./AUTO_CONTROL_PROJ", str(reference), str(max_time), str(ENC_PER_REV)]
+    if SIMULATING:
+        command = [str(Path(MOTOR_PROGRAM).resolve())]
+    else:
+        command = ["sudo", "./" + MOTOR_PROGRAM]
+    command += [str(reference), str(max_time), str(ENC_PER_REV)]
     for gain in gains:                      # Add 3 gains at the end (P, I, D)
         command.append(str(gain))
     print("Run:", " ".join(command))        # Same as typing it in the terminal
@@ -166,15 +187,16 @@ def tune():
     reserve = 4.0  # Allowance for evaluation, printing and graph generation
     run_allowance = max_time + 1.0
 
-    Path('results').mkdir(exist_ok=True)
-    history_path = Path('results') / ('tuning_' + time.strftime('%Y%m%d_%H%M%S') + '_' + str(os.getpid()) + '.csv')
+    results = Path("results_3axis" if TUNING_Z else "results")
+    results.mkdir(exist_ok=True)
+    history_path = results / ('tuning_' + time.strftime('%Y%m%d_%H%M%S') + '_' + str(os.getpid()) + '.csv')
     print('Tuning history:', history_path, flush=True)
     with history_path.open('x', newline='') as history:
         writer = csv.writer(history)
         writer.writerow(['run', 'elapsed_s', 'P', 'I', 'D', 'score', 'A_k', 'rise_time',
                          'overshoot_percent', 'settling_time', 'steady_state_error',
                          'oscillations', 'moved', 'csv', 'next_P', 'next_I', 'next_D', 'reason'])
-        while time.monotonic() - started + run_allowance + reserve <= 60.0:
+        while time.monotonic() - started + run_allowance + reserve <= TUNE_BUDGET:
             run_started = time.monotonic()
             score = test(reference, gains, max_time)
             filename = csv_files[-1]
@@ -393,5 +415,6 @@ print(f"Best score  : {best_score:.5f}")
 print(f"Motor runs  : {len(csv_files)}")
 
 # Graph of all runs: run PLOT_GRAPH_PROJ.py with the CSV files
-html_name = time.strftime("TUNE_%Y%m%d_%H%M%S")     # Answer to "Enter the HTML file name"
-subprocess.run(["python3", "PLOT_GRAPH_PROJ.py"] + csv_files, input=html_name, text=True)
+html_name = time.strftime(("TUNE_Z_" if TUNING_Z else "TUNE_") + "%Y%m%d_%H%M%S")     # Answer to "Enter the HTML file name"
+python = sys.executable if TUNING_Z else "python3"
+subprocess.run([python, "PLOT_GRAPH_PROJ.py"] + csv_files, input=html_name, text=True)

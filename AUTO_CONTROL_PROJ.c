@@ -29,13 +29,23 @@
 #define MOTOR2 26   // Motor DI 2 (-)
 #define IDLE_PWM_A 20   // other axis PWM, kept LOW
 #define IDLE_PWM_B 21
-#else                   // Pico motor 2 (Y)
+#elif AXIS == 2        // Pico motor 2 (Y)
 #define ENC_PIN_A 23
 #define ENC_PIN_B 24
 #define MOTOR1 20
 #define MOTOR2 21
 #define IDLE_PWM_A 19
 #define IDLE_PWM_B 26
+#elif AXIS == 3
+#include "xyz_pins.h"
+#define ENC_PIN_A Z_ENC_A
+#define ENC_PIN_B Z_ENC_B
+#define MOTOR1 Z_PWM_POS
+#define MOTOR2 Z_PWM_NEG
+#define IDLE_PWM_A 19
+#define IDLE_PWM_B 26
+#else
+#error AXIS must be 1, 2, or 3
 #endif
 #ifdef ENC_SWAP
 #define ENCODERA ENC_PIN_B
@@ -240,7 +250,11 @@ int main(int argc, char *argv[])
         strftime(timeText, sizeof(timeText), "%Y%m%d_%H%M%S", localtime(&now));
 
         // %g prints numbers without extra zeros (10, 0.5)
+#if AXIS == 3
+        snprintf(name, sizeof name, "%s_Z_P%g_I%g_D%g", timeText, pGain, iGain, dGain);
+#else
         sprintf(name, "%s_P%g_I%g_D%g", timeText, pGain, iGain, dGain);
+#endif
     }
     else {
         printf("Enter the file name: ");
@@ -261,6 +275,12 @@ int main(int argc, char *argv[])
     pinMode(IDLE_PWM_B, OUTPUT);
     digitalWrite(IDLE_PWM_A, LOW);
     digitalWrite(IDLE_PWM_B, LOW);
+#if AXIS == 3
+    pinMode(20, OUTPUT);
+    pinMode(21, OUTPUT);
+    digitalWrite(20, LOW);
+    digitalWrite(21, LOW);
+#endif
     pinMode(MOTOR1, OUTPUT);
     pinMode(MOTOR2, OUTPUT);
     digitalWrite(MOTOR1, LOW);

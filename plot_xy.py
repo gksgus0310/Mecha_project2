@@ -38,14 +38,20 @@ def read_result(path):
 
 
 def contour_error(x, y, path):
-    """각 (x, y)에서 목표 경로(꺾은선) 선분들까지의 최단거리"""
+    return contour_error_nd(np.column_stack([x, y]), path)
+
+
+def contour_error_nd(points, path):
+    path = np.atleast_2d(path)
+    if len(path) == 1:
+        return np.linalg.norm(points - path[0], axis=1)
     a, b = path[:-1], path[1:]
     ab = b - a
     L2 = (ab ** 2).sum(1)
     L2[L2 == 0] = 1e-12
-    out = np.empty(len(x))
-    for i in range(0, len(x), 256):
-        q = np.column_stack([x[i:i + 256], y[i:i + 256]])[:, None, :]
+    out = np.empty(len(points))
+    for i in range(0, len(points), 256):
+        q = points[i:i + 256, None, :]
         t = np.clip(((q - a) * ab).sum(2) / L2, 0, 1)
         d = np.sqrt(((a + t[..., None] * ab - q) ** 2).sum(2))
         out[i:i + 256] = d.min(1)
@@ -76,6 +82,12 @@ def main():
     o = ap.parse_args()
 
     d, mode, meta = read_result(o.csv)
+    if "z" in (d.dtype.names or ()):
+        from plot_3axis import render
+        try:
+            return render(d, mode, o.csv, o.path, o.out, o.title)
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
     t = d["t"]
     stem = Path(o.csv).stem
     traj_name = re.sub(r"^\d{8}_\d{6}_(pos|vel|ident)_", "", stem)

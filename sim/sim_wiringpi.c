@@ -27,6 +27,12 @@
 #define SIM_DT_US 10
 #define EDGES_PER_REV 216
 #define NPIN 64
+#ifndef AXES
+#define AXES 2
+#endif
+#if AXES == 3
+#include "../xyz_pins.h"
+#endif
 
 typedef struct {
     int pinA, pinB, pwmPos, pwmNeg;
@@ -36,9 +42,13 @@ typedef struct {
     int flip;
 } Motor;
 
-static Motor motor[2] = {
+static Motor motor[AXES] = {
     {17, 27, 19, 26, 3.1e-4, 7.5e-4, 0.28, 0.28, 6.0, 0, 0, 0, 0},
     {23, 24, 20, 21, 4.34e-4, 7.5e-4, 0.28, 0.28, 6.0, 0, 0, 0, 0},
+#if AXES == 3
+    /* Practice motor: 4.50 mm/s and 150 ms at 12 V, 1 mm/rev. */
+    {Z_ENC_A, Z_ENC_B, Z_PWM_POS, Z_PWM_NEG, 0.00297089227105, 0.00673928180699, 0.28, 0.28, 6.0, 0, 0, 0, 0},
+#endif
 };
 static int level[NPIN];
 static int duty[NPIN];
@@ -79,23 +89,23 @@ static void sim_init(void)
 {
     if (ready) return;
     ready = 1;
-    motor[0].J = envd("SIM_J1", motor[0].J);
-    motor[1].J = envd("SIM_J2", motor[1].J);
-    for (int i = 0; i < 2; i++) {
-        char nb[16], nk[16], nr[16];
+
+    for (int i = 0; i < AXES; i++) {
+        char name[24], nb[16], nk[16], nr[16];
+        snprintf(name, sizeof name, "SIM_J%d", i + 1);
+        motor[i].J = envd(name, motor[i].J);
+        snprintf(name, sizeof name, "SIM_ENC_FLIP%d", i + 1);
+        motor[i].flip = (int)envd(name, 0);
         snprintf(nb, sizeof nb, "SIM_B%d", i + 1); snprintf(nk, sizeof nk, "SIM_K%d", i + 1); snprintf(nr, sizeof nr, "SIM_R%d", i + 1);
         motor[i].b = envd(nb, envd("SIM_B", motor[i].b));
         motor[i].kt = motor[i].ke = envd(nk, envd("SIM_K", motor[i].kt));
         motor[i].R = envd(nr, envd("SIM_R", motor[i].R));
         set_enc_pins(&motor[i]);
     }
-    motor[0].flip = (int)envd("SIM_ENC_FLIP1", 0);
-    motor[1].flip = (int)envd("SIM_ENC_FLIP2", 0);
-    for (int i = 0; i < 2; i++) set_enc_pins(&motor[i]);
     vsup = envd("SIM_VSUP", 12.0);
     deadband = envd("SIM_DEADBAND", 0.0);
     realtime = (int)envd("SIM_REALTIME", 0);
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < AXES; i++) {
         Motor *m = &motor[i];
         double den = m->kt * m->ke + m->R * m->b;
         fprintf(stderr, "[SIM] motor%d: max %.2f rev/s @%.0fV, tau %.1f ms%s\n", i + 1,
@@ -105,7 +115,7 @@ static void sim_init(void)
 
 static void sim_step(double dt)
 {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < AXES; i++) {
         Motor *m = &motor[i];
         double d = duty[m->pwmPos] - duty[m->pwmNeg];
         double v = (fabs(d) <= deadband) ? 0.0 : d / 100.0 * vsup;
@@ -141,7 +151,7 @@ void digitalWrite(int pin, int value)
     sim_init();
     if (pin < 0 || pin >= NPIN) return;
     if (pin == 25 && value == HIGH) {          /* HILS reset */
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < AXES; i++) {
             motor[i].theta = motor[i].omega = 0;
             motor[i].count = 0;
             set_enc_pins(&motor[i]);

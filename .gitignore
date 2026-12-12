@@ -3,3 +3,23 @@ XY_CONTROL_SIM
 AUTO_CONTROL_PROJ
 __pycache__/
 *.html
+
+# XYZ executables and generated practice data
+/XYZ_CONTROL
+/XYZ_CONTROL_SIM
+/AUTO_CONTROL_PROJ_Z
+/AUTO_CONTROL_PROJ_Z_SIM
+/traj_3axis/
+/figs_3axis/
+/results_3axis/
+/motor_3axis.txt
+/*_xyz_pos_*.csv
+/*_xyz_vel_*.csv
+/*_xyz_ident_*.csv
+/*_Z_P*_I*_D*.csv
+/simple_3axis/xyz
+/simple_3axis/xyz_sim
+/simple_3axis/traj.csv
+/simple_3axis/path.csv
+/simple_3axis/log.csv
+/simple_3axis/result_*

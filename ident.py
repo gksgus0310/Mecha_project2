@@ -13,6 +13,18 @@ import numpy as np
 
 from pathlib import Path
 
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: python3 ident.py <ident.csv>")
+with open(sys.argv[1], encoding="utf-8") as source:
+    source.readline()
+    if "zr" in source.readline().strip().split(","):
+        from ident_3axis import identify
+        try:
+            identify(sys.argv[1])
+        except (ValueError, OSError) as exc:
+            raise SystemExit(str(exc)) from exc
+        raise SystemExit(0)
+
 d = np.genfromtxt(sys.argv[1], delimiter=",", names=True, skip_header=1)
 t = d["t"]
 vmax_out = []
