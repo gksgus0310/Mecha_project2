@@ -1,0 +1,2 @@
+run,elapsed_s,P,I,D,score,A_k,rise_time,overshoot_percent,settling_time,steady_state_error,oscillations,moved,csv,next_P,next_I,next_D,reason
+1,2.027479934000013,10.0,0.0,0.0,0.12,,,,,,,,20261212_155146_P10_I0_D0.csv,,,,invalid score or response

@@ -1,0 +1,5 @@
+X: duty 50% → 정상속도 2.611 mm/s (부호 OK), tau ≈ 88 ms
+    최고속도 ≈ 5.22 mm/s,  FF_X  19.15  1.676   ← gains.conf에 복사
+Y: duty 50% → 정상속도 3.059 mm/s (부호 OK), tau ≈ 60 ms
+    최고속도 ≈ 6.12 mm/s,  FF_Y  16.34  0.979   ← gains.conf에 복사
+motor.txt 저장 (traj.py 속도 경고 기준)

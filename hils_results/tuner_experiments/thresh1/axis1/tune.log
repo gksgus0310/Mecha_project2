@@ -1,0 +1,155 @@
+Tuning history: results/tuning_20261212_161944_4448.csv
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 10.0 0.0 0.0
+-> score = 2.34707, A_k = 23.47075
+
+Next: [261.1, 0.0, 0.0] - remaining error: increase I if settled, otherwise P; axis=P, trial_factor=26.1100; rule4: first valid best; improvement_vs_previous=first; gap_vs_best=first
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 0.0
+-> score = 0.39117, A_k = 3.91170
+
+Next: [261.1, 0.0, 13.055] - overshoot increased from previous response: increase D; axis=D, trial_factor=1.2500; rule4: new best by at least 1%; rule1: D zero-origin seed without multiplier; improvement_vs_previous=83.33%; gap_vs_best=-83.33%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.37805, A_k = 3.78048
+
+Next: [261.1, 0.0, 16.31875] - rule4: score improved at least 1% versus best; continue previous direction; axis=D, trial_factor=1.2500; rule4: new best by at least 1%; improvement_vs_previous=3.35%; gap_vs_best=-3.35%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 16.31875
+-> score = 0.38649, A_k = 3.86490
+
+Next: [261.1, 0.0, 13.055] - rule4: failed trial; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=-2.23%; gap_vs_best=2.23%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38353, A_k = 3.83528
+
+Next: [261.1, 26.110000000000003, 13.055] - rule4: equivalent to best; switch axis; rule5: best gains remeasured; mean score=0.38079; rule1: I zero-origin seed without multiplier; improvement_vs_previous=0.77%; gap_vs_best=1.45%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 26.110000000000003 13.055
+-> score = 0.38230, A_k = 3.82296
+
+Next: [2737.8946000000005, 26.110000000000003, 13.055] - rule4: equivalent to best; switch axis; improvement_vs_previous=0.32%; gap_vs_best=0.40%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 26.110000000000003 13.055
+-> score = 0.44597, A_k = 4.45974
+
+Next: [2737.8946000000005, 26.110000000000003, 22.846249999999998] - rule2: P increase failed; try D increase at the same P and I; rule4: score at least 1% worse than best; improvement_vs_previous=-16.66%; gap_vs_best=17.12%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 26.110000000000003 22.846249999999998
+-> score = 0.44005, A_k = 4.40050
+
+Next: [261.1, 0.0, 13.055] - rule2: P plus D retry failed; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=1.33%; gap_vs_best=15.56%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38329, A_k = 3.83287
+
+Next: [261.1, 26.110000000000003, 13.055] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule5: best gains remeasured; mean score=0.38162; rule1: I zero-origin seed without multiplier; improvement_vs_previous=12.90%; gap_vs_best=0.66%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 26.110000000000003 13.055
+-> score = 0.38788, A_k = 3.87877
+
+Next: [261.1, 0.0, 13.055] - rule4: failed trial; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=-1.20%; gap_vs_best=1.64%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.37729, A_k = 3.77295
+
+Next: [2737.8946000000005, 0.0, 13.055] - rule4: equivalent to best; switch axis; rule5: best gains remeasured; mean score=0.38054; improvement_vs_previous=2.73%; gap_vs_best=-1.13%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 0.0 13.055
+-> score = 0.44102, A_k = 4.41021
+
+Next: [2737.8946000000005, 0.0, 22.846249999999998] - rule2: P increase failed; try D increase at the same P and I; rule4: score at least 1% worse than best; improvement_vs_previous=-16.89%; gap_vs_best=15.89%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 0.0 22.846249999999998
+-> score = 0.43683, A_k = 4.36827
+
+Next: [261.1, 0.0, 13.055] - rule2: P plus D retry failed; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=0.95%; gap_vs_best=14.79%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38316, A_k = 3.83161
+
+Next: [24.899866488651536, 0.0, 13.055] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule5: best gains remeasured; mean score=0.38106; rule3: failed-near alternative skipped; improvement_vs_previous=12.29%; gap_vs_best=0.69%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 24.899866488651536 0.0 13.055
+-> score = 1.40002, A_k = 14.00018
+
+Next: [261.1, 0.0, 13.055] - rule4: failed trial; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=-265.39%; gap_vs_best=267.40%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38319, A_k = 3.83190
+
+Next: [261.1, 0.0, 10.444] - rule4: equivalent to best; switch axis; rule5: best gains remeasured; mean score=0.38142; rule3: failed-near alternative skipped; improvement_vs_previous=72.63%; gap_vs_best=0.56%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 10.444
+-> score = 0.38293, A_k = 3.82926
+
+Next: [261.1, 26.110000000000003, 10.444] - rule4: equivalent to best; switch axis; rule1: I zero-origin seed without multiplier; improvement_vs_previous=0.07%; gap_vs_best=0.40%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 26.110000000000003 10.444
+-> score = 0.38168, A_k = 3.81681
+
+Next: [2737.8946000000005, 26.110000000000003, 10.444] - rule4: equivalent to best; switch axis; improvement_vs_previous=0.33%; gap_vs_best=0.07%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 26.110000000000003 10.444
+-> score = 0.44370, A_k = 4.43703
+
+Next: [2737.8946000000005, 26.110000000000003, 18.277] - rule2: P increase failed; try D increase at the same P and I; rule4: score at least 1% worse than best; improvement_vs_previous=-16.25%; gap_vs_best=16.33%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 26.110000000000003 18.277
+-> score = 0.43990, A_k = 4.39903
+
+Next: [261.1, 0.0, 13.055] - rule2: P plus D retry failed; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=0.86%; gap_vs_best=15.33%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38399, A_k = 3.83991
+
+Next: [261.1, 0.0, 10.444] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule5: best gains remeasured; mean score=0.38179; rule3: failed-near alternative skipped; improvement_vs_previous=12.71%; gap_vs_best=0.67%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 10.444
+-> score = 0.38270, A_k = 3.82701
+
+Next: [261.1, 26.110000000000003, 10.444] - rule4: equivalent to best; switch axis; rule1: I zero-origin seed without multiplier; improvement_vs_previous=0.34%; gap_vs_best=0.24%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 26.110000000000003 10.444
+-> score = 0.38776, A_k = 3.87760
+
+Next: [261.1, 0.0, 13.055] - rule4: failed trial; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=-1.32%; gap_vs_best=1.56%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38340, A_k = 3.83395
+
+Next: [261.1, 0.0, 10.444] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule5: best gains remeasured; mean score=0.38199; rule3: failed-near alternative skipped; improvement_vs_previous=1.13%; gap_vs_best=0.42%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 10.444
+-> score = 0.38328, A_k = 3.83285
+
+Next: [2737.8946000000005, 0.0, 10.444] - rule4: equivalent to best; switch axis; rule3: failed-near alternative skipped; improvement_vs_previous=0.03%; gap_vs_best=0.34%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 0.0 10.444
+-> score = 0.44333, A_k = 4.43328
+
+Next: [2737.8946000000005, 0.0, 18.277] - rule2: P increase failed; try D increase at the same P and I; rule4: score at least 1% worse than best; improvement_vs_previous=-15.67%; gap_vs_best=16.06%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 0.0 18.277
+-> score = 0.43982, A_k = 4.39820
+
+Next: [261.1, 0.0, 13.055] - rule2: P plus D retry failed; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=0.79%; gap_vs_best=15.14%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38376, A_k = 3.83760
+
+Next: [261.1, 0.0, 10.444] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule5: best gains remeasured; mean score=0.38218; rule3: failed-near alternative skipped; improvement_vs_previous=12.75%; gap_vs_best=0.46%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 10.444
+-> score = 0.38280, A_k = 3.82802
+
+Next: [24.899866488651536, 0.0, 10.444] - rule4: equivalent to best; switch axis; rule3: failed-near alternative skipped; improvement_vs_previous=0.25%; gap_vs_best=0.16%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 24.899866488651536 0.0 10.444
+-> score = 1.23694, A_k = 12.36942
+
+Next: [261.1, 0.0, 13.055] - rule4: failed trial; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=-223.13%; gap_vs_best=223.65%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38455, A_k = 3.84554
+
+Next: [261.1, 0.0, 10.444] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule5: best gains remeasured; mean score=0.38242; rule3: failed-near alternative skipped; improvement_vs_previous=68.91%; gap_vs_best=0.62%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 10.444
+-> score = 0.38283, A_k = 3.82830
+
+Next: [261.1, 0.0, 13.055000000000001] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule3: failed-near alternative skipped; improvement_vs_previous=0.45%; gap_vs_best=0.11%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055000000000001
+-> score = 0.38410, A_k = 3.84101
+
+Next: [261.1, 0.0, 10.444000000000003] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule3: failed-near alternative skipped; improvement_vs_previous=-0.33%; gap_vs_best=0.44%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 10.444000000000003
+-> score = 0.38286, A_k = 3.82859
+
+Next: [261.1, 0.0, 13.055000000000003] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; rule3: failed-near alternative skipped; improvement_vs_previous=0.32%; gap_vs_best=0.11%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055000000000003
+-> score = 0.37769, A_k = 3.77689
+
+Next: [261.1, 0.0, 10.444000000000003] - rule4: score improved at least 1% versus best; continue previous direction; axis=D, trial_factor=1.2500; rule4: new best by at least 1%; rule3: failed-near PID skipped; alternative from best: axis=D, trial_factor=0.8000; rule3: failed-near alternative skipped; improvement_vs_previous=1.35%; gap_vs_best=-1.24%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 10.444000000000003
+-> score = 0.38330, A_k = 3.83303
+
+Next: [261.1, 0.0, 13.055000000000003] - rule4: failed trial; return to best gains; rule4: score at least 1% worse than best; improvement_vs_previous=-1.49%; gap_vs_best=1.49%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055000000000003
+-> score = 0.38347, A_k = 3.83474
+
+Next: [261.1, 0.0, 13.055000000000003] - rule4: equivalent to best; switch axis; all axes blocked: allow blocked axes; no unfailed alternative: finish; rule5: best gains remeasured; mean score=0.38058; rule3: failed-near alternative skipped; improvement_vs_previous=-0.04%; gap_vs_best=1.53%
+Final gains: [261.1, 0.0, 13.055000000000003]
+Enter the HTML file name: HTML file created: TUNE_20261212_162345.html
+===== Result =====
+Best gains  : [261.1, 0.0, 13.055000000000003]
+Best score  : 0.38058
+Motor runs  : 37

@@ -1,0 +1,4 @@
+177c177
+<         while time.monotonic() - started + run_allowance + reserve <= 60.0:
+---
+>         while time.monotonic() - started + run_allowance + reserve <= float(os.environ.get('TUNE_BUDGET', '60')):
