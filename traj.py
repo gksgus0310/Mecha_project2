@@ -12,14 +12,23 @@
   python3 traj.py circle --start 0,0 --center 10,0      [2단계 예 2] 원 (기본 반시계, --cw 시계)
   python3 traj.py velstep 3 3 --time 4          [Q3] 속도 스텝 (vel 모드용)
   python3 traj.py path "L50,50 L0,25"           [현장용] 경로 문자열: 아래 참고
+  python3 traj.py curve "20-20*cos(t)" "10*sin(t)" 0 2*pi   [수식 곡선] x(t), y(t), t 범위 (이 예는 타원)
 
 경로 문자열 (현재 위치 (0,0)에서 시작, 공백으로 구분):
   Lx,y        (x, y)까지 직선
   Acx,cy,deg  중심 (cx, cy)로 deg도 원호 (+ 반시계, - 시계). 반지름은 현재 위치에서 자동
   Ccx,cy      중심 (cx, cy)로 한 바퀴 (= Acx,cy,360). C10,0,-1 이면 시계방향 한 바퀴
   S           여기서 한 번 정지
+  Fx(t)|y(t)|t0|t1   수식 곡선: x = x(t), y = y(t), t를 t0 → t1로 (좌표는 다른 명령처럼 절대좌표)
+              t는 곡선 모양을 정하는 매개변수일 뿐 시간이 아니다. 속도는 다른 경로처럼 사다리꼴로 정해진다.
+              곡선 시작점이 현재 위치와 다르면 직선으로 먼저 간다. 곡선 안의 뾰족한 점(첨점)에서는 자동 정지.
+              함수: sin cos tan exp log sqrt abs asin acos atan sinh cosh, 상수 pi e, 거듭제곱 ** 또는 ^
   꺾이는 곳(접선 방향이 1° 넘게 바뀌는 곳)에서는 자동으로 정지했다 출발한다. 매끈하게 이어지면 멈추지 않는다.
   예) "C10,0"  원 / "L20,0 A20,10,180 L0,20 A0,10,180"  트랙 모양 / "L50,0 L50,50 L0,50 L0,0"  사각형
+      "F20-20*cos(t)|10*sin(t)|0|2*pi"  (0,0)에서 시작하는 타원 (중심 (20,0), 반지름 X 20, Y 10, 반시계)
+      "Ft|5*sin(2*pi*t/20)|0|40"         사인파 (진폭 5, 파장 20 mm, x 0 → 40)
+      "F10*cos(t)|10*sin(2*t)/2|0|2*pi"   8자 (리사주). 시작점 (10,0)까지는 직선으로 먼저 감
+  t 범위에 음수를 쓰려면 괄호: "F...|...|(-pi)|pi"
 옵션: --vmax 경로 최고속도 mm/s, --amax 경로 가속도 mm/s^2 (안 주면: 4 / 20, motor.txt가 있으면 모터에 맞춰 자동으로 낮춤),
       --duration 전체 이동 시간 s (주면 vmax를 자동으로 맞춤, 예: "원을 10초에 그려라"),
       --time (step/velstep 유지 시간), --name 파일 이름, --turns (원 바퀴 수), --motor-vmax (경고 기준, 기본 6.45)
@@ -75,6 +84,111 @@ class Arc:
         n = max(8, int(math.ceil(self.length / step)) + 1)
         th = self.th0 + np.linspace(0, self.sweep, n)
         return self.c + self.r * np.column_stack([np.cos(th), np.sin(th)])
+
+
+# 수식에서 쓸 수 있는 함수와 상수
+_FUNCS = {name: getattr(np, name) for name in
+          ("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp", "log", "log10", "sqrt", "abs",
+           "sign", "floor", "ceil", "hypot", "minimum", "maximum", "clip", "where")}
+_FUNCS.update(pi=math.pi, e=math.e, asin=np.arcsin, acos=np.arccos, atan=np.arctan, atan2=np.arctan2, ln=np.log)
+
+
+def expr(text):
+    """'20*cos(t)' 같은 식 → t 배열을 받아 값 배열을 주는 함수 (^는 거듭제곱 **로 읽음). 함수가 오면 그대로."""
+    if callable(text):
+        return text
+    src = str(text).strip()
+    code = compile(src.replace("^", "**"), "<expr>", "eval")
+
+    def f(t):
+        t = np.asarray(t, float)
+        v = eval(code, {"__builtins__": {}}, dict(_FUNCS, t=t))
+        return np.broadcast_to(np.asarray(v, float), t.shape).copy()   # 상수식("0")도 배열로
+    f.src = src
+    return f
+
+
+def num(text):
+    """'2*pi' 같은 상수식 → float"""
+    return float(expr(text)(0.0))
+
+
+class Curve:
+    """수식 곡선 x = fx(t), y = fy(t), t: t0 → t1 (t는 모양을 정하는 매개변수, 시간 아님).
+    곡선 위에 점을 0.01 mm 간격 이하로 촘촘히 찍어 '누적 경로 길이 표'를 만든다.
+    → 거리 s가 주어지면 표에서 그 위치·접선·곡률을 찾는다 (Line, Arc와 같은 at(s)).
+    그래서 t가 고르게 변하지 않는 곡선도 경로 위를 사다리꼴 속도 그대로 간다."""
+
+    def __init__(self, fx, fy, t0, t1, label=""):
+        self.fx, self.fy, self.t0, self.t1 = expr(fx), expr(fy), float(t0), float(t1)
+        self.label = label or f"F{getattr(self.fx, 'src', 'x(t)')}|{getattr(self.fy, 'src', 'y(t)')}|{t0:g}|{t1:g}"
+        u = np.linspace(self.t0, self.t1, 2001)
+        rough = float(np.hypot(*np.diff(self._xy(u), axis=0).T).sum())
+        n = int(min(200001, max(4001, rough / 0.01 + 1)))      # 점 간격 0.01 mm 이하 (최대 20만 점)
+        u = np.linspace(self.t0, self.t1, n)
+        p = self._xy(u)
+        d1 = np.gradient(p, u, axis=0, edge_order=2)           # dp/dt
+        d2 = np.gradient(d1, u, axis=0, edge_order=2)          # d²p/dt²
+        sp = np.hypot(d1[:, 0], d1[:, 1])                       # |dp/dt|
+        chord = np.hypot(*np.diff(p, axis=0).T)
+        self.u, self.p = u, p
+        self.s = np.concatenate([[0.0], np.cumsum(chord)])      # 누적 경로 길이 [mm]
+        self.length = float(self.s[-1])
+        ok = sp > 1e-9 * max(float(sp.max()), 1e-12)            # dp/dt = 0인 점(첨점)은 따로 처리
+        cdir = np.diff(p, axis=0) / np.maximum(chord, 1e-15)[:, None]
+        tan = np.vstack([cdir, cdir[-1:]])                      # 기본: 이웃 점 방향
+        tan[ok] = d1[ok] / sp[ok, None]                         # 단위접선 = (dp/dt) / |dp/dt|
+        kap = np.zeros_like(p)                                  # 곡률벡터 = d²p/ds² (중심 방향, 크기 1/반지름)
+        good = sp > 1e-3 * max(float(sp.max()), 1e-12)          # dp/dt가 거의 0인 곳(첨점 근처)은 곡률 계산이 불안정
+        kap[good] = (d2[good] - (d2[good] * tan[good]).sum(1)[:, None] * tan[good]) / sp[good, None] ** 2
+        km = np.hypot(kap[:, 0], kap[:, 1])
+        kap *= np.minimum(1.0, 20.0 / np.maximum(km, 1e-12))[:, None]   # 반지름 0.05 mm보다 급한 곳은 0.05 mm로 제한
+        self.tan, self.kap = tan, kap
+        self.trust = sp > 1e-2 * max(float(sp.max()), 1e-12)    # 최소 반지름 안내에 쓸 점 (첨점 근처 제외)
+
+    def _xy(self, u):
+        p = np.column_stack([self.fx(u), self.fy(u)])
+        if not np.all(np.isfinite(p)):
+            raise SystemExit(f"{self.label}: 식 값이 무한대/NaN이 되는 t가 있음 (t 범위 확인)")
+        return p
+
+    def at(self, s):
+        s = min(max(float(s), 0.0), self.length)
+        col = lambda a: np.array([np.interp(s, self.s, a[:, 0]), np.interp(s, self.s, a[:, 1])])
+        tan = col(self.tan)
+        n = float(np.hypot(*tan))
+        return col(self.p), (tan / n if n > 0 else tan), col(self.kap)
+
+    def dense(self, step=0.05):
+        k = max(1, int(step / max(self.length / (len(self.p) - 1), 1e-12)))
+        idx = np.unique(np.append(np.arange(0, len(self.p), k), len(self.p) - 1))
+        return self.p[idx]
+
+    def min_radius(self):
+        km = np.hypot(self.kap[:, 0], self.kap[:, 1])[self.trust]
+        k = float(km.max()) if len(km) else 0.0
+        return 1.0 / k if k > 0 else math.inf
+
+    def pieces(self, deg=5.0):
+        """곡선 안에서 갑자기 꺾이는 점(첨점, 예: 하트 아래 끝)에서 나눈다 → 거기서 정지했다 출발.
+        점 간격이 0.01 mm라 매끈한 곡선은 이웃 점 사이 방향 변화가 아주 작다 (반지름 1 mm에서 0.6°)."""
+        d = np.diff(self.p, axis=0)
+        L = np.hypot(*d.T)
+        nz = np.flatnonzero(L > 1e-12)
+        if len(nz) < 3:
+            return [self]
+        dn = d[nz] / L[nz, None]
+        cosang = (dn[:-1] * dn[1:]).sum(1)
+        cut = [int(nz[i + 1]) for i in np.flatnonzero(cosang < math.cos(math.radians(deg)))]
+        if not cut:
+            return [self]
+        bounds = [0] + cut + [len(self.u) - 1]
+        out = []
+        for a, b in zip(bounds[:-1], bounds[1:]):
+            if b - a >= 2 and self.s[b] - self.s[a] > 1e-6:
+                out.append(Curve(self.fx, self.fy, self.u[a], self.u[b], self.label))
+        print(f"  {self.label}: 뾰족한 점 {len(cut)}곳에서 정지")
+        return out or [self]
 
 
 def trapezoid(L, vmax, amax):
@@ -137,31 +251,54 @@ def parse_path(text, start=(0.0, 0.0)):
             moves.append(list(segs))
             segs.clear()
 
-    for tok in text.replace(";", " ").split():
-        cmd, nums = tok[0].upper(), [float(v) for v in tok[1:].split(",") if v]
+    # F 토큰은 식 안에 공백이 있어도 한 토큰으로 (F x | y | t0 | t1)
+    for tok in re.findall(r"[Ff][^|]*\|[^|]*\|[^|]*\|\s*\S+|\S+", text.replace(";", " ")):
+        cmd = tok[0].upper()
         if cmd == "S":
             flush()
             continue
-        if cmd == "L":
-            g = Line(p, nums[:2])
-        elif cmd in ("A", "C"):
-            c = np.array(nums[:2])
-            deg = nums[2] if cmd == "A" else 360.0 * (nums[2] if len(nums) > 2 else 1.0)
-            r = float(np.hypot(*(p - c)))
-            g = Arc(c, r, math.atan2(*(p - c)[::-1]), math.radians(deg))
+        if cmd == "F":
+            parts = tok[1:].split("|")
+            if len(parts) != 4:
+                raise SystemExit(f"수식 곡선은 Fx(t)|y(t)|t0|t1 형식: {tok}")
+            curve = Curve(parts[0], parts[1], num(parts[2]), num(parts[3]), label=tok.replace(" ", ""))
+            gs = curve.pieces()
+            start = curve.at(0)[0]
+            if np.hypot(*(start - p)) > 1e-6:      # 곡선 시작점까지 직선으로 먼저
+                print(f"  곡선 시작점 ({start[0]:.3f}, {start[1]:.3f})까지 직선으로 먼저 이동")
+                gs = [Line(p, start)] + gs
         else:
-            raise SystemExit(f"unknown token {tok}")
-        if g.length < 1e-9:
-            continue
-        if segs:   # 접선이 꺾이면 정지
-            t_prev = segs[-1].at(segs[-1].length)[1]
-            t_new = g.at(0)[1]
-            if np.dot(t_prev, t_new) < math.cos(math.radians(1)):
-                flush()
-        segs.append(g)
-        p = g.at(g.length)[0]
+            nums = [float(v) for v in tok[1:].split(",") if v]
+            if cmd == "L":
+                gs = [Line(p, nums[:2])]
+            elif cmd in ("A", "C"):
+                c = np.array(nums[:2])
+                deg = nums[2] if cmd == "A" else 360.0 * (nums[2] if len(nums) > 2 else 1.0)
+                r = float(np.hypot(*(p - c)))
+                gs = [Arc(c, r, math.atan2(*(p - c)[::-1]), math.radians(deg))]
+            else:
+                raise SystemExit(f"unknown token {tok}")
+        for g in gs:
+            if g.length < 1e-9:
+                continue
+            if segs:   # 접선이 꺾이면 정지
+                t_prev = segs[-1].at(segs[-1].length)[1]
+                t_new = g.at(0)[1]
+                if np.dot(t_prev, t_new) < math.cos(math.radians(1)):
+                    flush()
+            segs.append(g)
+            p = g.at(g.length)[0]
     flush()
     return moves
+
+
+def curvature_note(moves, vmax):
+    """가장 급한 곡선의 반지름과 그때의 구심가속도 v²/r (원호·수식 곡선)"""
+    r = min([g.r for m in moves for g in m if isinstance(g, Arc)] +
+            [g.min_radius() for m in moves for g in m if isinstance(g, Curve)] + [math.inf])
+    if math.isinf(r):
+        return ""
+    return f"(min radius {r:.2f} mm, centripetal a {vmax ** 2 / r:.2f} mm/s^2 at vmax) "
 
 
 def make_for_duration(moves, duration, amax):
@@ -219,7 +356,7 @@ def pt(text):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("kind", choices=["step", "trap", "line", "poly", "circle", "velstep", "path"])
+    ap.add_argument("kind", choices=["step", "trap", "line", "poly", "circle", "velstep", "path", "curve"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--vmax", type=float, default=None)
     ap.add_argument("--amax", type=float, default=None)
@@ -278,10 +415,18 @@ def main():
         moves = [[Line(pts[i], pts[i + 1])] for i in range(len(pts) - 1)]
         data = build(moves)
         name = o.name or (o.kind + "_" + "_".join(f"{x:g}-{y:g}" for x, y in pts))
-    elif o.kind == "path":
-        text = " ".join(o.args)
-        data = build(parse_path(text))
-        name = o.name or "path_" + re.sub(r"[^0-9A-Za-z.-]+", "_", text.replace(",", "-")).strip("_")[:60]
+    elif o.kind in ("path", "curve"):
+        if o.kind == "curve":
+            if len(o.args) < 2:
+                raise SystemExit('예: python3 traj.py curve "20-20*cos(t)" "10*sin(t)" 0 2*pi')
+            t0, t1 = (o.args[2] if len(o.args) > 2 else "0"), (o.args[3] if len(o.args) > 3 else "2*pi")
+            text = f"F{o.args[0]}|{o.args[1]}|{t0}|{t1}"
+        else:
+            text = " ".join(o.args)
+        moves = parse_path(text)
+        data = build(moves)
+        info += curvature_note(moves, o.vmax)
+        name = o.name or o.kind + "_" + re.sub(r"[^0-9A-Za-z.-]+", "_", text.replace(",", "-")).strip("_")[:60]
     else:  # circle
         s0, c = np.array(pt(o.start)), np.array(pt(o.center))
         r = float(np.hypot(*(s0 - c)))
