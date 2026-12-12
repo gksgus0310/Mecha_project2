@@ -151,7 +151,7 @@ int main(int argc, char **argv) {
     signal(SIGINT, finish);                              /* Ctrl+C 눌러도 log.csv 저장            */
 
     /* ---------- 3. 제어 루프 (10 ms마다 한 번) ---------- */
-    float integ[2] = {0, 0};                             /* I항용 오차 적분                       */
+    float integ[2] = {0, 0};                             /* I항 누적값 [PWM %] (1차와 같은 방식)    */
     float prev[2] = {0, 0}, vel[2] = {0, 0};             /* 속도 계산용: 이전 위치, 필터된 속도    */
     long stuck[2] = {0, 0}, last[2] = {0, 0};            /* 안전장치용                            */
     unsigned int t0 = micros();                          /* 시작 시각 [μs]                        */
@@ -169,19 +169,23 @@ int main(int argc, char **argv) {
             float vref = k < ntr ? tr[j][3 + i] : 0;     /* 목표 속도    (끝난 뒤엔 0)             */
             float aref = k < ntr ? tr[j][5 + i] : 0;     /* 목표 가속도  (끝난 뒤엔 0)             */
             float e = ref - x[i];                        /* 위치 오차 [mm]                        */
-            integ[i] += e * DT;                          /* 오차 적분                             */
 
             /* ===== (B) 제어 식 : 피드백(PID) + 피드포워드(FF) ===== */
-            u[i] = KP[i] * e                             /* P : 오차에 비례                       */
-                 + KI[i] * integ[i]                      /* I : 쌓인 오차                         */
-                 + KD[i] * (vref - vel[i])               /* D : 속도 오차 (목표가 멈춰 있으면 −KD·속도) */
-                 + KV[i] * vref                          /* FF: 목표 속도를 내는 데 필요한 출력     */
-                 + KA[i] * aref;                         /* FF: 가속에 필요한 출력                 */
+            float pdf = KP[i] * e                        /* P : 오차에 비례                       */
+                      + KD[i] * (vref - vel[i])          /* D : 속도 오차 (목표가 멈춰 있으면 −KD·속도) */
+                      + KV[i] * vref                     /* FF: 목표 속도를 내는 데 필요한 출력     */
+                      + KA[i] * aref;                    /* FF: 가속에 필요한 출력                 */
+            /* I : 1차 프로젝트와 같은 조건부 적분 (anti-windup).
+             *     이번 적분분 inc를 더했을 때 출력이 ±100 %를 넘는 방향이면 더하지 않고,
+             *     포화에서 빠져나오는 방향이면 더한다. integ는 KI를 곱한 PWM % 단위.               */
+            float inc = KI[i] * e * DT;
+            float cand = pdf + integ[i] + inc;
+            if (!((cand > 100 && inc > 0) || (cand < -100 && inc < 0))) integ[i] += inc;
+            u[i] = pdf + integ[i];
             /* 다른 아이디어를 넣고 싶으면 여기에 항을 더한다. 예) 교차결합 (45° 직선용, 두 축 오차를 같게):
              *   float ec = (tr[j][1]-x[0]) - (tr[j][2]-x[1]);    X 오차가 더 크면 ec > 0
              *   u[i] += (i==0 ? 1 : -1) * KC * ec;                → X는 더 밀고 Y는 덜 밂  (KC는 위에 선언) */
 
-            if (u[i] > 100 || u[i] < -100) integ[i] -= e * DT;  /* 포화 중엔 적분 멈춤 (anti-windup) */
         }
         pwm(0, u[0]); pwm(1, u[1]);                      /* 두 축 출력                            */
 
