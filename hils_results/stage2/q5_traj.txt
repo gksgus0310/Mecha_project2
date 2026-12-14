@@ -1,5 +1,5 @@
-  vmax 7.07 mm/s, amax 15.4 mm/s^2 (motor.txt 기준 자동)
-/home/pi/mecha-project2/traj/q5_line.csv  (1047 rows, 10.46 s) 
+  vmax 7.07 mm/s, amax 10000.0 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/q5_ramp.csv  (1002 rows, 10.01 s) 
   end (50.000, 50.000) mm, peak axis speed X 5.00 Y 5.00 mm/s
   WARNING: axis speed > 80% of motor max 5.41 mm/s (motor.txt) -> PWM saturation likely, lower --vmax
-  WARNING: needs about 114% PWM (speed + tau*accel) -> saturation, lower --vmax/--amax or longer --duration
+  WARNING: needs about 13863% PWM (speed + tau*accel) -> saturation, lower --vmax/--amax or longer --duration
