@@ -1,0 +1,5 @@
+[20261214_153659_pos_q5_ramp] mode pos
+  mode pos, P/I/D X 215.84 0 10.792 Y 257.38 0 0, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 0.404, |Y| 0.490 mm; final X 50.000 Y 50.000
+  contour error max 97.2 um, RMS 16.1 um
+  figures: results_s2/q7/q7_*.png
