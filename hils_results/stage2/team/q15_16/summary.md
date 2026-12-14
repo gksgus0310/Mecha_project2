@@ -20,3 +20,7 @@
 ## q16_a10 : csv
 - tracking err max |X| 0.373, |Y| 0.372 mm; final X 0.005 Y 0.000
 - contour error max 97.2 um, RMS 7.7 um
+
+## q16_a50 : csv
+- tracking err max |X| 0.388, |Y| 0.372 mm; final X 0.000 Y 0.000
+- contour error max 88.0 um, RMS 5.2 um
