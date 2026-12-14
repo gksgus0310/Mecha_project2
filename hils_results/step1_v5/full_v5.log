@@ -1,0 +1,67 @@
+tuned X: 261.1 0.0 0.0 / Y: 227.62 0.0 0.0
+  vmax 3.13 mm/s, amax 14.5 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/step_10_10.csv  (301 rows, 3.00 s) (step: no interpolation)
+  end (10.000, 10.000) mm, peak axis speed X 0.00 Y 0.00 mm/s
+  vmax 3.13 mm/s, amax 14.5 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/velstep_3_3.csv  (301 rows, 3.00 s) 
+  end (9.000, 9.000) mm, peak axis speed X 3.00 Y 3.00 mm/s
+  vmax 3.13 mm/s, amax 14.5 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/step_50_50.csv  (1301 rows, 13.00 s) (step: no interpolation)
+  end (50.000, 50.000) mm, peak axis speed X 0.00 Y 0.00 mm/s
+  vmax 4.00 mm/s, amax 20.0 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/trap_x50.csv  (1271 rows, 12.70 s) 
+  end (50.000, 0.000) mm, peak axis speed X 4.00 Y 0.00 mm/s
+  WARNING: needs about 118% PWM (speed + tau*accel) -> saturation, lower --vmax/--amax or longer --duration
+  vmax 4.00 mm/s, amax 20.0 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/line_0-0_50-50.csv  (1789 rows, 17.88 s) 
+  end (50.000, 50.000) mm, peak axis speed X 2.83 Y 2.83 mm/s
+  vmax 4.00 mm/s, amax 20.0 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/poly_0-0_50-50_0-25.csv  (3207 rows, 32.06 s) 
+  end (0.000, 25.000) mm, peak axis speed X 3.58 Y 2.83 mm/s
+  WARNING: needs about 106% PWM (speed + tau*accel) -> saturation, lower --vmax/--amax or longer --duration
+  vmax 4.00 mm/s, amax 20.0 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/circle_c10-0_r10.csv  (1592 rows, 15.91 s) (r 10 mm, centripetal a 1.60 mm/s^2)
+  end (0.000, 0.000) mm, peak axis speed X 4.00 Y 4.00 mm/s
+  WARNING: needs about 118% PWM (speed + tau*accel) -> saturation, lower --vmax/--amax or longer --duration
+[20261214_142222_pos_step_10_10] mode pos
+  mode pos, P/I/D X 261.1 0 0 Y 227.62 0 0, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 10.000, |Y| 10.000 mm; final X 10.000 Y 10.000
+  X step: final_err 0.000, overshoot_% 1.852, rise_s 1.540, settle_s 1.990
+  Y step: final_err 0.000, overshoot_% 1.343, rise_s 1.310, settle_s 1.680
+  contour error max 1155.6 um, RMS 501.5 um
+  figures: results_v5/Q2_position_step/Q2_position_step_*.png
+[20261214_142230_vel_velstep_3_3] mode vel
+  mode vel, P/I/D X 261.1 0 0 Y 227.62 0 0, VEL X 20 200 Y 20 200, VEL_WIN 5
+  X: target 3 mm/s, final_err 0.045, overshoot_% 1.867, rise_s 0.120, settle_s 0.340
+  Y: target 3 mm/s, final_err 0.045, overshoot_% 11.100, rise_s 0.060, settle_s 0.440
+  figures: results_v5/Q3_velocity_step/Q3_velocity_step_*.png
+[20261214_142237_pos_step_50_50] mode pos
+  mode pos, P/I/D X 261.1 0 0 Y 227.62 0 0, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 50.000, |Y| 50.000 mm; final X 50.000 Y 50.000
+  X step: final_err 0.000, overshoot_% 0.361, rise_s 7.650, settle_s 9.500
+  Y step: final_err 0.000, overshoot_% 0.213, rise_s 6.530, settle_s 8.090
+  contour error max 5296.8 um, RMS 2670.2 um
+  figures: results_v5/Q4_step_no_interp/Q4_step_no_interp_*.png
+[20261214_142254_pos_trap_x50] mode pos
+  mode pos, P/I/D X 261.1 0 0 Y 227.62 0 0, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 0.420, |Y| 0.000 mm; final X 50.000 Y 0.000
+  contour error max 120.4 um, RMS 11.3 um
+  figures: results_v5/Q5_trapezoid_x/Q5_trapezoid_x_*.png
+[20261214_142313_pos_line_0-0_50-50] mode pos
+  mode pos, P/I/D X 261.1 0 0 Y 227.62 0 0, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 0.294, |Y| 0.242 mm; final X 50.000 Y 50.000
+  contour error max 85.1 um, RMS 8.4 um
+  figures: results_v5/Q6_Q7_linear_interp/Q6_Q7_linear_interp_*.png
+[20261214_142339_pos_poly_0-0_50-50_0-25] mode pos
+  mode pos, P/I/D X 261.1 0 0 Y 227.62 0 0, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 0.367, |Y| 0.242 mm; final X 0.000 Y 25.000
+  contour error max 98.9 um, RMS 8.6 um
+  figures: results_v5/S2_poly_example/S2_poly_example_*.png
+[20261214_142420_pos_circle_c10-0_r10] mode pos
+  mode pos, P/I/D X 261.1 0 0 Y 227.62 0 0, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 0.298, |Y| 0.347 mm; final X 0.000 Y 0.000
+  contour error max 15.1 um, RMS 5.8 um
+  figures: results_v5/S2_circle_example/S2_circle_example_*.png
+done -> results_v5/
+saved /home/pi/mecha-project2/1단계_답안지_v5.docx
+ALLDONE
