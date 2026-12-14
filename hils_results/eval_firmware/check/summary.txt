@@ -1,0 +1,12 @@
+== step_10_10
+  tracking err max |X| 10.000, |Y| 10.000 mm; final X 10.000 Y 10.000
+  X step: final_err 0.000, overshoot_% 0.000, rise_s 1.280, settle_s 1.700
+  Y step: final_err 0.000, overshoot_% 1.019, rise_s 1.470, settle_s 1.890
+  contour error max 798.7 um, RMS 306.8 um
+== eval_poly
+  tracking err max |X| 0.219, |Y| 0.197 mm; final X 0.046 Y 25.005
+  contour error max 22.9 um, RMS 3.6 um
+== eval_circle
+  tracking err max |X| 0.246, |Y| 0.280 mm; final X 0.000 Y 0.005
+  contour error max 8.3 um, RMS 3.3 um
+CHECK_DONE

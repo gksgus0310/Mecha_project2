@@ -1,0 +1,39 @@
+Tuning history: results/tuning_20261214_150452_2303.csv
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 10.0 0.0 0.0
+-> score = 2.24890, A_k = 22.48904
+
+Next: [257.37999999999994, 0.0, 0.0] - remaining error: increase I if settled, otherwise P; axis=P, trial_factor=25.7380; rule4: first valid best; improvement_vs_previous=first; gap_vs_best=first
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 257.37999999999994 0.0 0.0
+-> score = 0.30818, A_k = 3.08176
+
+Next: [257.37999999999994, 0.0, 12.868999999999996] - overshoot increased from previous response: increase D; axis=D, trial_factor=1.2500; rule4: new best by at least 3%; rule1: D zero-origin seed without multiplier; improvement_vs_previous=86.30%; gap_vs_best=-86.30%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 257.37999999999994 0.0 12.868999999999996
+-> score = 0.31590, A_k = 3.15899
+
+Next: [257.37999999999994, 25.737999999999992, 12.868999999999996] - rule4: equivalent to best; switch axis; rule1: I zero-origin seed without multiplier; improvement_vs_previous=-2.51%; gap_vs_best=2.51%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 257.37999999999994 25.737999999999992 12.868999999999996
+-> score = 0.32051, A_k = 3.20508
+
+Next: [257.37999999999994, 0.0, 0.0] - rule4: failed trial; return to best gains; rule4: score at least 3% worse than best; improvement_vs_previous=-1.46%; gap_vs_best=4.00%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 257.37999999999994 0.0 0.0
+-> score = 0.31300, A_k = 3.12998
+
+Next: [2603.1413199999993, 0.0, 0.0] - rule4: equivalent to best; switch axis; rule5: best gains remeasured; mean score=0.31059; improvement_vs_previous=2.34%; gap_vs_best=1.56%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2603.1413199999993 0.0 0.0
+-> score = 0.37279, A_k = 3.72792
+
+Next: [2603.1413199999993, 0.0, 130.15706599999996] - rule2: P increase failed; try D increase at the same P and I; rule4: score at least 3% worse than best; rule1: D zero-origin seed without multiplier; improvement_vs_previous=-19.10%; gap_vs_best=20.03%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2603.1413199999993 0.0 130.15706599999996
+-> score = 0.35471, A_k = 3.54711
+
+Next: [257.37999999999994, 0.0, 0.0] - rule2: P plus D retry failed; return to best gains; rule4: score at least 3% worse than best; improvement_vs_previous=4.85%; gap_vs_best=14.21%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 257.37999999999994 0.0 0.0
+-> score = 0.30889, A_k = 3.08889
+
+Next: [257.37999999999994, 25.737999999999992, 0.0] - rule4: equivalent to best; switch axis; rule5: best gains remeasured; mean score=0.31002; rule1: I zero-origin seed without multiplier; improvement_vs_previous=12.92%; gap_vs_best=-0.55%
+Final gains: [257.37999999999994, 0.0, 0.0]
+Enter the HTML file name: HTML file created: TUNE_20261214_150544.html
+===== Result =====
+Best gains  : [257.37999999999994, 0.0, 0.0]
+Best score  : 0.31002
+Motor runs  : 8

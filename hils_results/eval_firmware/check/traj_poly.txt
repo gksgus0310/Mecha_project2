@@ -1,0 +1,3 @@
+  vmax 3.25 mm/s, amax 15.4 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/eval_poly.csv  (3943 rows, 39.42 s) 
+  end (0.000, 25.000) mm, peak axis speed X 2.90 Y 2.30 mm/s

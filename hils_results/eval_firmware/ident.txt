@@ -1,0 +1,5 @@
+X: duty 50% → 정상속도 3.146 mm/s (부호 OK), tau ≈ 105 ms
+    최고속도 ≈ 6.29 mm/s,  tau ≈ 105 ms
+Y: duty 50% → 정상속도 2.706 mm/s (부호 OK), tau ≈ 71 ms
+    최고속도 ≈ 5.41 mm/s,  tau ≈ 71 ms
+motor.txt 저장 (traj.py 속도 경고 기준)
