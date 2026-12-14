@@ -12,3 +12,7 @@
 ## q15_ov100 : csv
 - tracking err max |X| 0.374, |Y| 0.372 mm; final X 0.005 Y 0.000
 - contour error max 333.3 um, RMS 30.1 um
+
+## q16_a2 : csv
+- tracking err max |X| 0.373, |Y| 0.372 mm; final X 0.000 Y 0.000
+- contour error max 393.5 um, RMS 50.4 um
