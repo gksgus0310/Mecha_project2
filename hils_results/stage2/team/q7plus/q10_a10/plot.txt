@@ -1,0 +1,5 @@
+[20261214_154143_pos_q10_a10] mode pos
+  mode pos, P/I/D X 215.84 0 10.792 Y 251 0 12.55, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 0.266, |Y| 0.265 mm; final X 50.000 Y 50.000
+  contour error max 13.2 um, RMS 3.0 um
+  figures: results_s2/team/q7plus/q10_a10/q10_a10_*.png
