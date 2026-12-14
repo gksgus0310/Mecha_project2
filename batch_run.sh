@@ -11,10 +11,12 @@ cd "$(dirname "$0")"
 LIST=${1:?problems.txt}; R=${2:-results_s2}
 mkdir -p "$R"
 if [ "$SIM" = 1 ]; then make -s sim; BIN="$PWD/XY_CONTROL_SIM"; else make -s pi; BIN="sudo $PWD/XY_CONTROL"; fi
-cp gains.conf "$R/gains.conf"; cp motor.txt "$R/motor.txt" 2>/dev/null; cp "$LIST" "$R/problems.txt"
+cp gains.conf "$R/gains.conf"; cp motor.txt "$R/motor.txt" 2>/dev/null; cat "$LIST" >> "$R/problems.txt"
 S="$R/summary.md"
-echo "# 2단계 결과 ($(date '+%m/%d %H:%M'))" > "$S"
-echo "게인: $(grep '^POS_X' gains.conf | xargs) / $(grep '^POS_Y' gains.conf | xargs)" >> "$S"
+if [ ! -f "$S" ]; then
+    echo "# 2단계 결과 ($(date '+%m/%d %H:%M'))" > "$S"
+    echo "게인: $(grep '^POS_X' gains.conf | xargs) / $(grep '^POS_Y' gains.conf | xargs)" >> "$S"
+fi
 while IFS='|' read -r name args hold; do
     name=$(echo "$name" | xargs); hold=$(echo "$hold" | xargs)
     [ -z "$name" ] && continue; [[ "$name" == \#* ]] && continue
