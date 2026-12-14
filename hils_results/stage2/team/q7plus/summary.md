@@ -20,3 +20,11 @@
 ## q10_a50 : line 0,0 50,50 --vmax 5 --amax 50
 - tracking err max |X| 0.266, |Y| 0.265 mm; final X 50.000 Y 50.000
 - contour error max 36.0 um, RMS 4.4 um
+
+## q11_a2 : path "L25,25 L50,0 L25,-25 L0,0" --vmax 5 --amax 2
+- tracking err max |X| 0.266, |Y| 0.265 mm; final X 0.000 Y 0.000
+- contour error max 6.6 um, RMS 2.3 um
+
+## q11_a50 : path "L25,25 L50,0 L25,-25 L0,0" --vmax 5 --amax 50
+- tracking err max |X| 0.272, |Y| 0.265 mm; final X 0.000 Y 0.000
+- contour error max 68.7 um, RMS 8.2 um

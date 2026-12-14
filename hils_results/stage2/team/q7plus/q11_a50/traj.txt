@@ -1,0 +1,4 @@
+  vmax 5.00 mm/s, amax 50.0 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/q11_a50.csv  (2873 rows, 28.72 s) 
+  end (0.000, 0.000) mm, peak axis speed X 3.54 Y 3.54 mm/s
+  WARNING: needs about 134% PWM (speed + tau*accel) -> saturation, lower --vmax/--amax or longer --duration
