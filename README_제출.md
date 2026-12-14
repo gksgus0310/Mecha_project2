@@ -42,6 +42,7 @@
 ## 2단계
 
 - 현장용 간단 버전 `simple/`: `xy.c`(제어), `path.py`(경로 → 궤적), `plot.py`(그래프, 오차). 사용법은 `simple/README.md`에 있어요.
+- 여러 문제를 한 번에: `problems.txt`에 한 줄씩(`이름 | traj.py 인자`) 적고 `./batch_run.sh problems.txt` → `results_s2/<이름>/`(결과 CSV, 윤곽오차 CSV, 그래프) + `results_s2/summary.md`.
 - 전체 툴킷으로도 실행할 수 있어요: `python3 traj.py path "L50,50 L0,25"` → `sudo ./XY_CONTROL pos traj/<이름>.csv` → `python3 plot_xy.py <csv>`
 - 모터가 바뀌면 1차 튜너로 PID를 다시 구해 `gains.conf`에 넣어요. `sudo ./XY_CONTROL ident 50 3` + `python3 ident.py <csv>`로 최고속도와 시정수를 재서 궤적 속도 상한을 그 값에 맞춰요.
 - 2단계 결과는 `2단계_결과/` 폴더에 있어요 (있을 때).
