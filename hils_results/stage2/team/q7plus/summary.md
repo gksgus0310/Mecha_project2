@@ -28,3 +28,7 @@
 ## q11_a50 : path "L25,25 L50,0 L25,-25 L0,0" --vmax 5 --amax 50
 - tracking err max |X| 0.272, |Y| 0.265 mm; final X 0.000 Y 0.000
 - contour error max 68.7 um, RMS 8.2 um
+
+## q13_a2 : path "C25,0" --vmax 5 --amax 2
+- tracking err max |X| 0.373, |Y| 0.372 mm; final X 0.000 Y 0.000
+- contour error max 8.3 um, RMS 3.2 um
