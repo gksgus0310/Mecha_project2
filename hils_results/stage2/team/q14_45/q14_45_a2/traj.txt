@@ -1,0 +1,5 @@
+  vmax 5.00 mm/s, amax 2.0 mm/s^2 (motor.txt 기준 자동)
+/home/pi/mecha-project2/traj/q14_45_a2.csv  (3393 rows, 33.92 s) (min radius 25.00 mm, centripetal a 1.00 mm/s^2 at vmax) 
+  end (0.000, -0.000) mm, peak axis speed X 5.00 Y 5.00 mm/s
+  WARNING: axis speed > 80% of motor max 5.41 mm/s (motor.txt) -> PWM saturation likely, lower --vmax
+  WARNING: needs about 97% PWM (speed + tau*accel) -> saturation, lower --vmax/--amax or longer --duration
