@@ -24,4 +24,4 @@ mkdir -p results/ident && mv "$f" results/ident/
 python3 ident.py "results/ident/$f"
 echo
 echo "부호가 반대면 gains.conf SIGN_X / SIGN_Y 첫 값을 -1로 바꾸고 ./prep_pi.sh 다시."
-echo "다음: make axis1 && python3 AUTO_TUNE_PROJ.py  →  make axis2 && python3 AUTO_TUNE_PROJ.py  →  gains.conf POS_X/POS_Y 기입  →  ./run_all.sh"
+echo "다음: make axis1 && python3 AUTO_TUNE_T2.py  →  make axis2 && python3 AUTO_TUNE_T2.py  →  gains.conf POS_X/POS_Y 기입  →  ./run_all.sh"

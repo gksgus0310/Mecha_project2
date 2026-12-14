@@ -1,7 +1,10 @@
 # 메카트로닉스 2차 프로젝트: 2축 XY 테이블 제어 (C + Python)
 
 > **현장(2단계)용 간단 버전은 [simple/](simple/README.md)** (파일 3개: `xy.c`, `path.py`, `plot.py`).
-> **HILS 실측 결과는 [RESULTS.md](RESULTS.md)** (1단계 답, 피드포워드 전후 비교, 연습 펌웨어 3종 리허설). 데이터와 그래프는 `hils_results/`.
+> **HILS 실측 결과는 [RESULTS.md](RESULTS.md)**. 데이터와 그래프는 `hils_results/`.
+>
+> **최종 1단계 답 (12/14): 1차 튜너, 개선 기준 2 % (`AUTO_TUNE_T2.py`) → X P 261.1 / I 0 / D 13.055, Y P 227.62 / I 0 / D 0** (답안지 v6, `hils_results/step1_v6/`). 제어는 PID만 (피드포워드 없음).
+> 평가 펌웨어(Eval_2axis) 결과는 `hils_results/eval_firmware/`.
 
 1차 프로젝트 코드(`AUTO_CONTROL_PROJ.c`, `AUTO_TUNE_PROJ.py` 등)를 그대로 쓰고, 2축 제어기와 궤적 생성기를 더한 구성이다.
 **라파/피코 없이도** `sim/`의 가상 GPIO로 같은 C 코드를 PC에서 돌릴 수 있다.
@@ -31,8 +34,8 @@
 ```bash
 # 0. 폴더를 Pi로 복사 (GitHub clone 또는 scp/USB)
 ./prep_pi.sh                                          # 1~2분. 부호가 반대면 gains.conf SIGN_* 수정 후 다시
-make axis1 && python3 AUTO_TUNE_PROJ.py               # 1번: 모터1 튜닝 (1분)
-make axis2 && python3 AUTO_TUNE_PROJ.py               # 1번: 모터2 튜닝 (1분)
+make axis1 && python3 AUTO_TUNE_T2.py                 # 1번: 모터1 튜닝 (1분, 개선 기준 2 %)
+make axis2 && python3 AUTO_TUNE_T2.py                 # 1번: 모터2 튜닝 (1분)
 nano gains.conf                                       # POS_X, POS_Y에 Final gains 기입
 ./run_all.sh                                          # 2~7번 + 2단계 예시 (약 2분) → results/
 python3 make_answer.py results --names "이름1, 이름2, 이름3"   # 1단계_답안지_자동.docx

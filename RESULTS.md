@@ -21,6 +21,8 @@ X축은 Y축을 싣고 있어서 무겁고 느려요 (공지의 설명과 일치
 
 ## 1. 1단계 결과 (`hils_results/step1/`, 답안지 `1단계_답안지_HILS.docx`)
 
+> **최종 제출 답은 [4-5절](#4-5-최종-1단계-답-튜너-개선-기준-2--1214-hils_resultsstep1_v6-답안지-v6)의 2 % 기준 (답안지 v6)이에요: X P 261.1 / I 0 / D 13.055, Y P 227.62 / I 0 / D 0.** 아래 표는 12/12에 원본 튜너(3 %)로 처음 찍은 기록이에요.
+
 | 문제 | 방법 | 결과 |
 | --- | --- | --- |
 | 1. PID 게인 | 1차 자동 튜너(v6) 그대로, 축별 빌드 `-DAXIS=1/2`, 축당 8회 측정 | **X: P 261.1 / I 0 / D 0, Y: P 227.62 / I 0 / D 0** |
@@ -151,7 +153,7 @@ P는 1단계 값 고정, FF만 ident(50 %, 3 s)로 다시 잼. 모터 최고속�
 
 - **Q2 차이는 게인과 상관없어요** (`q2cmp/`, 각 3회 측정: 1.62–1.64 mm로 같음). 이동 구간이 PWM 100 % 포화라서 차이가 최고속도 차이(5.22 대 6.12 mm/s)로 정해져요. 줄이려면 보간으로 두 축을 같은 시간표에 묶어야 해요.
 - **Q7은 1 % 게인에서 약 10배 나빠져요.** Y에만 I가 있어서 등속 이동 중 지연을 적분하고, 같은 지연을 갖는 X보다 점점 앞서가요. 그래서 윤곽오차가 시간에 비례해 커지고, 끝에서는 0.14 mm를 지나쳐요. 1차 수동 PID(I 100)의 끝점 50.167과 같은 현상이에요.
-- 결론: 제출은 3 % 결과(답안지 v3)로 해요. 1 %는 질의응답에서 "기준을 낮추면?"이라는 질문에 답하는 근거예요.
+- 결론 (12/14 갱신): 최종 답은 2 % 기준(4-5절, 답안지 v6)이에요. 2 %는 재현되는 X의 D는 채택하고 잡음 수준인 Y의 I는 걸러요. 1 %는 Y의 I 때문에 보간 경로가 나빠져서 쓰지 않아요.
 - 실험 스크립트는 `hils_results/tuner_experiments/scripts/`에 있어요 (Pi의 `~/mecha-project2`에서 실행).
 
 ## 4-5. 최종 1단계 답: 튜너 개선 기준 2 % (12/14, `hils_results/step1_v6/`, 답안지 v6)
@@ -191,16 +193,16 @@ FF를 뺀 최신 코드로 HILS에서 실행. Q1은 원본 튜너에서 기준�
 ## 5. 12/14 당일 순서
 
 1. 부팅 후 `sudo encoder_fix c` (재부팅하면 Simulink 모드로 돌아감)
-2. 평가 펌웨어 적용 → `./prep_pi.sh` → 출력된 `FF_X`, `FF_Y`를 `gains.conf`에 기입. tau > 200 ms면 `make axis1/2 && python3 AUTO_TUNE_PROJ.py`로 P 재튜닝
-   (`traj.py`가 `motor.txt`를 읽어 모터가 따라갈 수 있는 속도·가속도를 자동으로 고름)
-3. 문제마다 FF 0 기준 결과를 먼저 저장 → FF 넣고 비교
+2. 평가 펌웨어 적용 → `./prep_pi.sh` (ident: 최고속도·tau → `motor.txt`) → `make axis1/2 && python3 AUTO_TUNE_T2.py`로 PID 재튜닝 → `gains.conf` 기입
+   (`traj.py`가 `motor.txt`를 읽어 모터가 따라갈 수 있는 속도·가속도를 자동으로 고름). 12/14 실제 결과: `hils_results/eval_firmware/`
+3. 문제마다 기본 PID 결과를 저장 (피드포워드는 12/14에 코드에서 뺐음)
 4. `python3 traj.py path "..."` → `sudo ./XY_CONTROL pos traj/<이름>.csv` → `python3 plot_xy.py <결과.csv>`
 
 ## 6. 재현 (자세한 환경과 펌웨어 해시: [REPRODUCE.md](REPRODUCE.md))
 
 ```bash
 ./prep_pi.sh                                  # 엔코더 C 모드, 빌드, ident
-make axis1 && python3 AUTO_TUNE_PROJ.py       # 1번 (모터2는 make axis2)
+make axis1 && python3 AUTO_TUNE_T2.py         # 1번, 개선 기준 2 % (모터2는 make axis2)
 ./run_all.sh && python3 make_answer.py results --names "..."
 ./ff_compare.sh                               # FF 전후 비교
 ./rehearse.sh practice1                       # 펌웨어 바꾼 뒤 리허설

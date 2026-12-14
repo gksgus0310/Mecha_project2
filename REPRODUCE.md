@@ -50,9 +50,10 @@ pip install python-docx --break-system-packages
 git clone https://github.com/gksgus0310/mecha_project2 && cd mecha_project2
 # Pico에 Project_2axis.uf2
 ./prep_pi.sh                                  # encoder_fix c, 빌드, ident 50 % 2 s → FF·최고속도 (motor.txt)
-make axis1 && python3 AUTO_TUNE_PROJ.py       # 1번 X축: 초기값 10 0 0, 1분
-make axis2 && python3 AUTO_TUNE_PROJ.py       # 1번 Y축
-# gains.conf: POS_X / POS_Y에 Final gains (측정 때: 261.1 0 0 / 227.62 0 0), FF_X / FF_Y는 0 0
+make axis1 && python3 AUTO_TUNE_T2.py         # 1번 X축: 초기값 10 0 0, 1분 (최종 답: 개선 기준 2 %)
+make axis2 && python3 AUTO_TUNE_T2.py         # 1번 Y축
+# gains.conf: POS_X / POS_Y에 Final gains (최종 답: 261.1 0 13.055 / 227.62 0 0). 원본 AUTO_TUNE_PROJ.py(3 %)로는 261.1 0 0 / 227.62 0 0
+# (12/14부터 코드에 피드포워드 없음)
 ./run_all.sh                                  # 2~7번 + 2단계 예시 → results/
 python3 make_answer.py results --names "..."  # 답안지 docx
 ./ff_compare.sh                               # FF 전후 비교 → ff_test/
