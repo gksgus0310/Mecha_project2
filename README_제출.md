@@ -12,7 +12,7 @@
 
 | 문항 | 파일 | 실행 |
 | --- | --- | --- |
-| 1. PID 튜닝 | `AUTO_CONTROL_PROJ.c`, `AUTO_TUNE_PROJ.py` (1차 튜너 그대로), `EVALUATOR.py`, `PROJECT_SCORE.py`, `PLOT_GRAPH_PROJ.py` | `make axis1 && python3 AUTO_TUNE_PROJ.py` (모터1)<br>`make axis2 && python3 AUTO_TUNE_PROJ.py` (모터2)<br>결과: X P 261.1 / I 0 / D 0, Y P 227.62 / I 0 / D 0 → `gains.conf` |
+| 1. PID 튜닝 | `AUTO_CONTROL_PROJ.c`, `AUTO_TUNE_T2.py` (1차 튜너, 개선 기준 2 %), `EVALUATOR.py`, `PROJECT_SCORE.py`, `PLOT_GRAPH_PROJ.py` | `make axis1 && python3 AUTO_TUNE_T2.py` (모터1)<br>`make axis2 && python3 AUTO_TUNE_T2.py` (모터2)<br>결과: X P 261.1 / I 0 / D 13.055, Y P 227.62 / I 0 / D 0 → `gains.conf` |
 | 2. 위치제어 응답 비교 | `XY_CONTROL.c` (pos 모드), `gains.conf`, `traj.py` | `python3 traj.py step 10 10 --time 3`<br>`sudo ./XY_CONTROL pos traj/step_10_10.csv 1` |
 | 3. 속도제어 응답 비교 | `XY_CONTROL.c` (vel 모드: 속도 PI) | `python3 traj.py velstep 3 3 --time 3`<br>`sudo ./XY_CONTROL vel traj/velstep_3_3.csv 1` |
 | 4. 보간 없는 이송 | `XY_CONTROL.c`, `traj.py step` | `python3 traj.py step 50 50`<br>`sudo ./XY_CONTROL pos traj/step_50_50.csv 0` |
@@ -27,7 +27,10 @@
 ### 1차 프로젝트 코드에서 바꾼 것
 
 - `AUTO_TUNE_PROJ.py`, `EVALUATOR.py`, `PROJECT_SCORE.py`, `PLOT_GRAPH_PROJ.py`: 1차 저장소 최종본(fbdea64)과 같은 파일이에요.
-- `AUTO_TUNE_T1.py` (비교 실험, 답에는 안 씀): 개선 기준을 3 % → 1 %(164번째 줄)로, 시간 상한을 환경변수 `TUNE_BUDGET`(177번째 줄)으로 바꾼 버전. X에 D 13.055, Y에 I 22.762가 붙었지만, Y의 I는 반복 측정으로 보면 잡음 수준이고 보간 경로에서 윤곽오차를 키워서 답은 원본 결과로 냈어요.
+- `AUTO_TUNE_T2.py` (1단계 답): `AUTO_TUNE_PROJ.py`에서 164번째 줄 `improvement_threshold` 0.03 → 0.02와 로그 문구 "3%" → "2%"만 바꾼 파일이에요 (시간 60 s 등 나머지는 그대로). "새 최고"와 "실패" 판정 기준을 3 %에서 2 %로 낮춘 거예요.
+  - 원본(3 %)에서는 X의 D(점수 약 3 % 개선, 오버슈트 2 % → 0 %)가 기준에 걸려 채택되지 않았어요. 같은 게인을 반복 측정한 점수 편차가 1.7~2.5 %라서 2 %는 잡음보다 넓은 기준이에요.
+  - 원본(3 %) 결과: X P 261.1 / I 0 / D 0, Y P 227.62 / I 0 / D 0.
+- `AUTO_TUNE_T1.py` (비교 실험, 답에는 안 씀): 개선 기준 1 % + 시간 상한 환경변수 `TUNE_BUDGET`. X에 D 13.055, Y에 I 22.762가 붙었지만, Y의 I는 반복 측정으로 보면 잡음 수준이고 보간 경로에서 윤곽오차를 키웠어요 (Q7 RMS 8 → 97 μm).
 - `AUTO_CONTROL_PROJ.c`: 제어 식, ISR, 기록은 1차 그대로예요. HILS 2축용으로 아래만 추가했어요.
   - `-DAXIS=1/2`로 축 핀 선택 (모터1 또는 모터2)
   - `-DENC_SWAP` (엔코더 A/B 교환 옵션)
@@ -53,6 +56,7 @@
 | `pid_compare.sh` | P / PID / PD 게인 비교 |
 | `traj_dmax.py` | `traj.py`와 같은 명령에 감속도 `--dmax`를 따로 줄 수 있는 버전 |
 | `path_gui.py` | 경로(직선, 원호, 수식 곡선 F)를 화면에서 만들고 미리 보는 GUI |
+| `fw_cmp.sh`, `pi_flash.sh` | (추가) 펌웨어별 튜너 기준 3/2/1 % 비교, 파이에서 피코 펌웨어 올리기 |
 | `fr_tune.py`, `fr_run.sh`, `fr_match.sh` | (추가 비교) 주파수 응답 측정 → 위상 여유 기준 PD 설계 → 두 축 루프 이득 맞춤. 결과는 기본 PID와 비교만 함 |
 | `flash_pico.py` | Pico 펌웨어 올리기 (1200 baud 접속으로 BOOTSEL 진입 → uf2 복사) |
 | `sim/` | PC 시뮬레이터 (wiringPi 대체, 개발·사전 확인용). `make sim` |

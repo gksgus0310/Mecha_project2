@@ -1,0 +1,16 @@
+164c164
+<     improvement_threshold = 0.03
+---
+>     improvement_threshold = 0.02
+311c311
+<                     reason = 'rule4: score improved at least 3% versus best; continue previous direction'
+---
+>                     reason = 'rule4: score improved at least 2% versus best; continue previous direction'
+329c329
+<                 reason += '; rule4: score at least 3% worse than best'
+---
+>                 reason += '; rule4: score at least 2% worse than best'
+331c331
+<                 reason += '; rule4: ' + ('first valid best' if first_trial else 'new best by at least 3%')
+---
+>                 reason += '; rule4: ' + ('first valid best' if first_trial else 'new best by at least 2%')

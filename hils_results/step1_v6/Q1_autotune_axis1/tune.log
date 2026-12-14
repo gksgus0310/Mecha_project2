@@ -1,0 +1,39 @@
+Tuning history: results/tuning_20261214_142822_2977.csv
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 10.0 0.0 0.0
+-> score = 2.34941, A_k = 23.49415
+
+Next: [261.1, 0.0, 0.0] - remaining error: increase I if settled, otherwise P; axis=P, trial_factor=26.1100; rule4: first valid best; improvement_vs_previous=first; gap_vs_best=first
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 0.0
+-> score = 0.39309, A_k = 3.93085
+
+Next: [261.1, 0.0, 13.055] - overshoot increased from previous response: increase D; axis=D, trial_factor=1.7500; rule4: new best by at least 2%; rule1: D zero-origin seed without multiplier; improvement_vs_previous=83.27%; gap_vs_best=-83.27%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.37861, A_k = 3.78606
+
+Next: [261.1, 0.0, 16.31875] - rule4: score improved at least 2% versus best; continue previous direction; axis=D, trial_factor=1.2500; rule4: new best by at least 2%; improvement_vs_previous=3.68%; gap_vs_best=-3.68%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 16.31875
+-> score = 0.38565, A_k = 3.85654
+
+Next: [261.1, 26.110000000000003, 16.31875] - rule4: equivalent to best; switch axis; rule1: I zero-origin seed without multiplier; improvement_vs_previous=-1.86%; gap_vs_best=1.86%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 26.110000000000003 16.31875
+-> score = 0.38934, A_k = 3.89343
+
+Next: [261.1, 0.0, 13.055] - rule4: failed trial; return to best gains; rule4: score at least 2% worse than best; improvement_vs_previous=-0.96%; gap_vs_best=2.84%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 261.1 0.0 13.055
+-> score = 0.38429, A_k = 3.84289
+
+Next: [2737.8946000000005, 0.0, 13.055] - rule4: equivalent to best; switch axis; rule5: best gains remeasured; mean score=0.38145; improvement_vs_previous=1.30%; gap_vs_best=1.50%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 0.0 13.055
+-> score = 0.44314, A_k = 4.43138
+
+Next: [2737.8946000000005, 0.0, 22.846249999999998] - rule2: P increase failed; try D increase at the same P and I; rule4: score at least 2% worse than best; improvement_vs_previous=-15.31%; gap_vs_best=16.17%
+Run: sudo ./AUTO_CONTROL_PROJ 10.0 5 216 2737.8946000000005 0.0 22.846249999999998
+-> score = 0.43712, A_k = 4.37116
+
+Next: [261.1, 0.0, 13.055] - rule2: P plus D retry failed; return to best gains; rule4: score at least 2% worse than best; improvement_vs_previous=1.36%; gap_vs_best=14.59%
+Final gains: [261.1, 0.0, 13.055]
+Enter the HTML file name: HTML file created: TUNE_20261214_142914.html
+===== Result =====
+Best gains  : [261.1, 0.0, 13.055]
+Best score  : 0.38145
+Motor runs  : 8
