@@ -1,4 +1,4 @@
-"""openloop.py : 개환(open loop) PWM 스텝 응답 분석 — 2단계 1~3번
+"""openloop.py : 오픈루프(open loop) PWM 스텝 응답 분석 — 2단계 1~3번
   python3 openloop.py <out_dir> <ident_50.csv> <ident_100.csv> [ident_30.csv]
 - 위치 x(t)에 1차 모델 x = v_ss·(t − τ(1 − e^{−t/τ}))를 최소제곱으로 맞춰 정상속도 v_ss와 시정수 τ를 구한다
   (엔코더가 거칠어 속도 미분보다 위치 맞춤이 정확)
@@ -59,7 +59,7 @@ for p in files:
         t63 = tc[i63[0]] if len(i63) else np.nan
         res[(duty, ax)] = (vss, tau, t63, t, x, tc, v)
 
-lines = ["# 2단계 1~3번: 개환 PWM 스텝 응답 (HILS, 평가 펌웨어)", "",
+lines = ["# 2단계 1~3번: 오픈루프 PWM 스텝 응답 (HILS, 평가 펌웨어)", "",
          "| PWM | 축 | 정상속도 v_ss [mm/s] | τ (위치 맞춤) [ms] | τ (63.2 % 도달) [ms] | 최고속도 환산 v_ss·100/PWM [mm/s] |",
          "| --- | --- | --- | --- | --- | --- |"]
 for (duty, ax), (vss, tau, t63, *_ ) in sorted(res.items()):
@@ -76,7 +76,7 @@ d1 = 50.0 if 50.0 in duties else duties[0]
 vss, tau, t63, t, x, tc, v = res[(d1, "x")]
 fig, ax = plt.subplots(2, 1, figsize=(9, 7), sharex=True)
 ax[0].plot([-0.3, 0, 0, t[-1]], [0, 0, d1, d1], "k-")   # t < 0: 정지 상태 (Reset 후 PWM 0)
-ax[0].set_ylabel("PWM [%]"); ax[0].set_title(f"1번: 모터1 개환 속도 스텝 응답 (PWM 0 → {d1:.0f} %)")
+ax[0].set_ylabel("PWM [%]"); ax[0].set_title(f"1번: 모터1 오픈루프 속도 스텝 응답 (PWM 0 → {d1:.0f} %)")
 ax[0].set_ylim(-5, 110)
 ax[1].plot(np.r_[-0.3:0:0.01], np.zeros(30), ".", ms=3, color="C0")
 ax[1].plot(tc, v, ".", ms=3, label="측정 속도 (5샘플 차분)")
@@ -95,7 +95,7 @@ for k, (axn, n) in enumerate((("x", "모터1(X)"), ("y", "모터2(Y)"))):
         l, = axs[k].plot(tc, v, ".", ms=2)
         axs[k].plot(tm := np.linspace(0, t[-1], 300), vss * (1 - np.exp(-tm / tau)), "-", color=l.get_color(),
                     label=f"PWM {duty:.0f} %: v_ss {vss:.2f} mm/s, τ {tau * 1000:.0f} ms")
-    axs[k].set_title(f"{n} 개환 스텝 응답"); axs[k].set_xlabel("t [s]"); axs[k].legend(fontsize=8); axs[k].grid(alpha=0.3)
+    axs[k].set_title(f"{n} 오픈루프 스텝 응답"); axs[k].set_xlabel("t [s]"); axs[k].legend(fontsize=8); axs[k].grid(alpha=0.3)
 axs[0].set_ylabel("속도 [mm/s]")
 fig.tight_layout(); fig.savefig(out / "q2_q3_both_motors.png", dpi=120)
 print("figures:", out)
