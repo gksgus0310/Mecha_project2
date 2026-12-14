@@ -57,6 +57,7 @@
 | `pid_compare.sh` | P / PID / PD 게인 비교 |
 | `traj_dmax.py` | `traj.py`와 같은 명령에 감속도 `--dmax`를 따로 줄 수 있는 버전 |
 | `path_gui.py` | 경로(직선, 원호, 수식 곡선 F)를 화면에서 만들고 미리 보는 GUI |
+| `fr_tune.py`, `fr_run.sh`, `fr_match.sh` | (추가 비교) 주파수 응답 측정 → 위상 여유 기준 PD 설계 → 두 축 루프 이득 맞춤. 결과는 기본 PID와 비교만 함 |
 | `flash_pico.py` | Pico 펌웨어 올리기 (1200 baud 접속으로 BOOTSEL 진입 → uf2 복사) |
 | `sim/` | PC 시뮬레이터 (wiringPi 대체, 개발·사전 확인용). `make sim` |
 | `traj/` | `traj.py`가 만든 목표 궤적 CSV (t, xr, yr, vxr, vyr, axr, ayr) |

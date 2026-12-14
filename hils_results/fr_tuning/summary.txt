@@ -1,0 +1,34 @@
+== base poly
+  tracking err max |X| 0.278, |Y| 0.190 mm; final X -0.018 Y 25.005
+  contour error max 67.4 um, RMS 4.8 um
+== base circle
+  tracking err max |X| 0.234, |Y| 0.269 mm; final X -0.005 Y 0.014
+  contour error max 10.8 um, RMS 4.1 um
+== base step_10_10
+  tracking err max |X| 10.000, |Y| 10.000 mm; final X 10.000 Y 10.000
+  X step: final_err 0.000, overshoot_% 1.852, rise_s 1.530, settle_s 2.000
+  Y step: final_err 0.000, overshoot_% 1.343, rise_s 1.310, settle_s 1.680
+  contour error max 1155.6 um, RMS 501.8 um
+== fr poly
+  tracking err max |X| 0.222, |Y| 0.146 mm; final X 0.060 Y 25.028
+  contour error max 23.0 um, RMS 19.5 um
+== fr circle
+  tracking err max |X| 0.247, |Y| 0.203 mm; final X 0.005 Y 0.065
+  contour error max 27.7 um, RMS 15.8 um
+== fr step_10_10
+  tracking err max |X| 10.000, |Y| 10.000 mm; final X 10.000 Y 10.000
+  X step: final_err 0.000, overshoot_% 0.000, rise_s 1.530, settle_s 2.020
+  Y step: final_err 0.000, overshoot_% 0.000, rise_s 1.310, settle_s 1.700
+  contour error max 1122.9 um, RMS 490.6 um
+== fr_match poly
+  tracking err max |X| 0.222, |Y| 0.176 mm; final X 0.060 Y 25.046
+  contour error max 18.6 um, RMS 2.1 um
+== fr_match circle
+  tracking err max |X| 0.247, |Y| 0.246 mm; final X 0.005 Y 0.093
+  contour error max 9.5 um, RMS 4.3 um
+== fr_match step_10_10
+  tracking err max |X| 10.000, |Y| 10.000 mm; final X 10.000 Y 9.995
+  X step: final_err 0.000, overshoot_% 0.000, rise_s 1.530, settle_s 2.030
+  Y step: final_err 0.005, overshoot_% 0.000, rise_s 1.310, settle_s 1.730
+  contour error max 1116.3 um, RMS 488.3 um
+MATCH_DONE

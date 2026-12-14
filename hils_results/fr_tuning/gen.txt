@@ -1,0 +1,7 @@
+fr_0.3Hz.csv: A 1.000 mm, 20.0 s
+fr_0.6Hz.csv: A 0.531 mm, 10.0 s
+fr_1Hz.csv: A 0.318 mm, 6.0 s
+fr_1.5Hz.csv: A 0.212 mm, 4.0 s
+fr_2Hz.csv: A 0.159 mm, 4.0 s
+fr_3Hz.csv: A 0.106 mm, 4.0 s
+fr_4.5Hz.csv: A 0.071 mm, 4.0 s
