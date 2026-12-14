@@ -12,17 +12,17 @@
 | `prep_pi.sh` | **Pi에 꽂자마자 실행.** 엔코더 C 모드 전환, 패키지 설치, 빌드, 부호·최고속도 측정 |
 | `AUTO_CONTROL_PROJ.c` | 1차 제어기 + 축 선택(`-DAXIS=1/2`), Pico Reset(GPIO25), 폭주 방지 |
 | `AUTO_TUNE_PROJ.py` 외 | 1차 자동 튜너·평가 코드 (수정 없음) |
-| `XY_CONTROL.c` | 2축 제어기. `pos`(위치 PID + FF), `vel`(속도 PI + FF), `ident`(개환 측정) |
+| `XY_CONTROL.c` | 2축 제어기. `pos`(위치 PID), `vel`(속도 PI), `ident`(개환 측정) |
 | `gains.conf` | 게인·부호 설정. **현장에서는 이 파일만 고친다** (재컴파일 불필요) |
 | `traj.py` | 목표 궤적: step, 사다리꼴, 직선/꺾은선/원 보간, 속도 스텝, 경로 문자열(`path`) |
 | `plot_xy.py` | 그래프: 시간 응답 + 두 축 차이, 속도, XY 궤적, 윤곽오차 (+ 윤곽오차 CSV) |
-| `ident.py` | `ident` 결과로 엔코더 부호, 최고속도, tau, FF 게인 계산 → `motor.txt` |
+| `ident.py` | `ident` 결과로 엔코더 부호, 최고속도, tau 계산 → `motor.txt` |
 | `run_all.sh` | 1단계 2~7번 + 2단계 예시를 한 번에 실행 |
 | `make_answer.py` | 결과를 **1단계 답안지 docx에 자동으로 삽입** (`answer_template.docx` 사용) |
 | `sim/` | PC 시뮬레이션용 wiringPi 대체 (강의 슬라이드 모터 모델, 216 edge, 가상 시간) |
 | `results_sim/` | 시뮬레이션 결과 (참고용, 답 아님) |
 | `hils_results/` | HILS 실측 결과 (1단계, FF 비교, 리허설) |
-| `ff_compare.sh`, `pid_compare.sh`, `rehearse.sh` | FF 전후 비교, P/PID/PD 비교, 펌웨어 바꾼 뒤 리허설 |
+| `pid_compare.sh` | P/PID/PD 비교 |
 
 배선과 단위는 실습 11과 같다. 모터1(X)은 엔코더 17/27, PWM 19/26. 모터2(Y)는 엔코더 23/24, PWM 20/21. Reset은 25번이고 제어주기는 10 ms다. 피치가 1 mm이므로 **1 rev = 1 mm**로 본다.
 
@@ -55,7 +55,7 @@ python3 make_answer.py results --names "이름1, 이름2, 이름3"   # 1단계_�
 
 - 보간 방식은 **보간 전 가감속(ADBI)**이다. 경로 길이 s(t)를 사다리꼴로 만든 뒤 x = x0 + s·cosθ, y = y0 + s·sinθ로 나눠 두 축이 동시에 출발하고 동시에 도착한다.
 - 윤곽오차는 실제 위치에서 목표 **경로**(시간 아님)까지의 최단거리다.
-- 1단계 답은 FF를 0으로 둔 순수 PID로 찍는다. FF는 2단계 개선안으로 쓴다.
+- 제어는 PID만 쓴다. 피드포워드는 12/14에 코드에서 뺐다 (기본 PID로 평가한다는 공지). 이전 FF 비교 결과와 코드는 `hils_results/ff_compare/`, 커밋 1d48e27에 남아 있다.
 
 ## 2단계 (현장) 대응
 
@@ -69,7 +69,7 @@ python3 plot_xy.py <결과.csv>                          # XY, 윤곽오차(그�
 ```
 - 경로 문자열: `Lx,y` 직선, `Acx,cy,deg` 원호(+ 반시계), `Ccx,cy[,바퀴]` 원, `S` 정지.
 - 축 속도가 측정 최고속도(`motor.txt`)의 80 %를 넘으면 경고가 뜬다. 그때는 `--vmax`를 낮춘다.
-- 개선 순서: ① 기준(FF 0) 저장 → ② `ident.py`가 준 `FF_X`/`FF_Y` 넣기 → ③ `POS` P 400 / D 8 (시뮬레이션에서 가장 좋았음, 실제는 P 300부터 떨림 확인).
+- 모터가 바뀌면: ① `ident`로 최고속도·tau 측정(궤적 속도 상한) → ② 1차 튜너로 X, Y PID 다시 구해 `gains.conf`에 기입 → ③ 경로 실행.
 
 ## 시뮬레이션에서 확인한 것 (12/10, 강의 모델 + 모터 4종 변형)
 

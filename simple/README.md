@@ -4,7 +4,7 @@
 
 | 파일 | 줄 수 | 고칠 곳 |
 | --- | --- | --- |
-| `xy.c` | 약 130 | 맨 위 게인 `KP KI KD KV KA` (X, Y) |
+| `xy.c` | 약 130 | 맨 위 게인 `KP KI KD` (X, Y) |
 | `path.py` | 약 90 | 맨 위 `PATH`, `VMAX`, `AMAX` |
 | `plot.py` | 약 70 | 없음 |
 
@@ -13,9 +13,9 @@
 ```bash
 sudo encoder_fix c                         # 부팅마다
 gcc -O2 -o xy xy.c -lwiringPi -lm
-sudo ./xy ident 50 && python3 plot.py ident # 최고속도, tau, KV, KA 출력
-# → xy.c 맨 위 KV, KA에 넣고 다시 gcc. tau > 200 ms면 KP는 1차 튜너로 다시
-# → path.py의 VMAX ≤ 최고속도 × 0.6, AMAX는 KV*(VMAX + tau*AMAX) < 90
+sudo ./xy ident 50 && python3 plot.py ident # 최고속도, tau 출력
+# → KP, KI, KD는 1차 튜너로 다시 구해서 xy.c 맨 위에 넣고 다시 gcc
+# → path.py의 VMAX ≤ 최고속도 × 0.6, AMAX는 (100/최고속도)*(VMAX + tau*AMAX) < 90
 python3 path.py                            # traj.csv, path.csv
 sudo ./xy                                  # log.csv
 python3 plot.py                            # result_xy.png, result_err.png, result_time.png, result_error.csv
@@ -27,10 +27,10 @@ python3 plot.py                            # result_xy.png, result_err.png, resu
 
 ```
 e = 목표위치 − 위치
-u = KP·e + KI·∫e + KD·(목표속도 − 속도) + KV·목표속도 + KA·목표가속도      [PWM %, ±100 제한]
+u = KP·e + KI·∫e + KD·(목표속도 − 속도)      [PWM %, ±100 제한]
 ```
 
-- 앞의 세 항은 PID 피드백, 뒤의 두 항은 피드포워드예요. KV = 100 / 최고속도, KA = KV · tau.
+- PID 피드백만 써요. I는 1차 프로젝트와 같은 조건부 적분(anti-windup)이에요.
 - 궤적: 구간 길이에 사다리꼴 속도를 먼저 걸고 x, y로 나눠요 (보간 전 가감속). 꺾이는 곳에서는 멈췄다 가요.
 - 안전장치: 출력 40 % 이상인데 0.5초 동안 엔코더가 안 변하면 멈춰요 (`encoder_fix c` 안 했을 때).
 
@@ -49,6 +49,5 @@ PATH = [("L", 20, 0), ("A", 20, 10, 180), ("L", 0, 20), ("A", 0, 10, 180)]  # �
 | 경로 | 설정 | 윤곽오차 최대 / RMS | 추종오차 최대 |
 | --- | --- | --- | --- |
 | (0,0)→(50,50)→(0,25), VMAX 3 | P만 | 80 / 6.1 μm | 0.300 mm |
-| 원, 중심 (10,0), VMAX 3 | P + FF (ident 값) | 5.8 / 1.8 μm | 0.018 mm |
 
 전체 툴킷과 같은 수준이에요. 데이터: `../hils_results/simple_check/`.

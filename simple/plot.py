@@ -6,7 +6,7 @@ plot.py : log.csv(xy.c 기록) → 그래프 + 오차 수치
 [실행]
   python3 plot.py          궤적 결과: result_xy.png, result_err.png, result_time.png, result_error.csv
                            + 콘솔에 윤곽오차·추종오차 최대/RMS, 끝점, 출력 최대
-  python3 plot.py ident    "sudo ./xy ident 50" 결과: 축별 최고속도, tau, KV, KA (xy.c에 복사)
+  python3 plot.py ident    "sudo ./xy ident 50" 결과: 축별 최고속도, tau (path.py 속도 정할 때)
 
 [오차 두 가지]
   윤곽오차 = 실제 위치에서 목표 "경로"(path.csv)까지의 최단거리.  늦게 가도 경로 위면 0. (공지의 정의)
@@ -44,11 +44,11 @@ if len(sys.argv) > 1 and sys.argv[1] == "ident":
         late = t >= t[-1] / 2                             # 뒤쪽 절반 = 정상상태로 봄
         v, c = np.polyfit(t[late], d[ax][late], 1)        # 직선 맞춤: 위치 = v·t + c
         duty = d["u" + ax][1]                             # 준 출력 %
-        kv = duty / v                                     # 1 mm/s 내는 데 필요한 % → KV
+        kv = duty / v                                     # 1 mm/s 내는 데 필요한 출력 %
         tau = -c / v                                      # 직선이 0을 지나는 시각 = tau
         print(f"{n}: 정상속도 {v:.3f} mm/s @ {duty:.0f}% → 최고속도 {100 / kv:.2f} mm/s, tau {tau * 1000:.0f} ms"
-              f"  →  KV {kv:.2f}, KA {kv * tau:.3f}" + ("   (부호 반대! xy.c에서 이 축 ENC_A/ENC_B 교환)" if v < 0 else ""))
-    print("→ xy.c의 KV, KA에 복사.  path.py: VMAX ≤ 최고속도×0.6,  KV×(VMAX + tau×AMAX) < 90")
+              + ("   (부호 반대! xy.c에서 이 축 ENC_A/ENC_B 교환)" if v < 0 else ""))
+    print("→ path.py: VMAX ≤ 최고속도×0.6,  (100/최고속도)×(VMAX + tau×AMAX) < 90")
     sys.exit()
 
 # ===================================================================================

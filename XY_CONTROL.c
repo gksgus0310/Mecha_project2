@@ -44,15 +44,14 @@ static AxisHw hw[2] = {
 /* ---------- gains (gains.conf) ---------- */
 typedef struct {
     float P, I, D;          /* position PID [%/mm], [%/(mm s)], [% s/mm] */
-    float KV, KA;           /* feed-forward [%/(mm/s)], [%/(mm/s^2)] */
     float VP, VI;           /* velocity PI   [%/(mm/s)], [%/mm] */
     float integ, filtVel, prevPos;
     int init;
 } Ctl;
 
 static Ctl ctl[2] = {
-    {200, 100, 4, 0, 0, 10, 100, 0, 0, 0, 0},
-    {200, 100, 4, 0, 0, 10, 100, 0, 0, 0, 0},
+    {200, 100, 4, 10, 100, 0, 0, 0, 0},
+    {200, 100, 4, 10, 100, 0, 0, 0, 0},
 };
 static float dAlpha = 0.2f;         /* D-term velocity filter */
 static int velWin = 5;              /* velocity = position difference over velWin samples */
@@ -102,30 +101,29 @@ static void stopAll(void)
 /* ---------- controllers ---------- */
 static float sat(float u) { return u > PWM_MAX ? PWM_MAX : (u < -PWM_MAX ? -PWM_MAX : u); }
 
-/* 위치 PID + 속도/가속도 피드포워드.
+/* 위치 PID (1차 프로젝트와 같은 조건부 anti-windup).
  * D항은 (목표속도 - 측정속도): 고정 목표(step)에서는 1차와 같은 '측정값 미분', 움직이는 목표에서는 추종오차 미분 */
-static float positionControl(Ctl *c, float pos, float ref, float vref, float aref)
+static float positionControl(Ctl *c, float pos, float ref, float vref)
 {
-    float err = ref - pos, vel, ff, inc, cand, u;
+    float err = ref - pos, vel, inc, cand, u;
     if (!c->init) { c->prevPos = pos; c->init = 1; }
     vel = (pos - c->prevPos) / DT;
     c->prevPos = pos;
     c->filtVel += dAlpha * (vel - c->filtVel);
-    ff = c->KV * vref + c->KA * aref;
     inc = c->I * err * DT;
-    cand = c->P * err + c->integ + inc + c->D * (vref - c->filtVel) + ff;
+    cand = c->P * err + c->integ + inc + c->D * (vref - c->filtVel);
     if (!((cand > PWM_MAX && inc > 0) || (cand < -PWM_MAX && inc < 0))) c->integ += inc;   /* anti-windup */
-    u = c->P * err + c->integ + c->D * (vref - c->filtVel) + ff;
+    u = c->P * err + c->integ + c->D * (vref - c->filtVel);
     return sat(u);
 }
 
-/* 속도 PI + 피드포워드. 측정속도 = velWin 샘플 위치차 (216 edge라 1샘플 차분은 0.46 rev/s 계단) */
+/* 속도 PI. 측정속도 = velWin 샘플 위치차 (216 edge라 1샘플 차분은 0.46 rev/s 계단) */
 static float velocityControl(Ctl *c, float vmeas, float vref)
 {
     float err = vref - vmeas, inc = c->VI * err * DT;
-    float cand = c->KV * vref + c->VP * err + c->integ + inc;
+    float cand = c->VP * err + c->integ + inc;
     if (!((cand > PWM_MAX && inc > 0) || (cand < -PWM_MAX && inc < 0))) c->integ += inc;
-    return sat(c->KV * vref + c->VP * err + c->integ);
+    return sat(c->VP * err + c->integ);
 }
 
 /* ---------- files ---------- */
@@ -143,7 +141,6 @@ static void loadGains(const char *path)
         if (strlen(key) >= 2 && (key[strlen(key) - 1] == 'X' || key[strlen(key) - 1] == 'Y'))
             ax = key[strlen(key) - 1] == 'X' ? 0 : 1;
         if (!strncmp(key, "POS_", 4) && ax >= 0 && n >= 4) { ctl[ax].P = v[0]; ctl[ax].I = v[1]; ctl[ax].D = v[2]; }
-        else if (!strncmp(key, "FF_", 3) && ax >= 0 && n >= 3) { ctl[ax].KV = v[0]; ctl[ax].KA = v[1]; }
         else if (!strncmp(key, "VEL_", 4) && ax >= 0 && n >= 3) { ctl[ax].VP = v[0]; ctl[ax].VI = v[1]; }
         else if (!strncmp(key, "SIGN_", 5) && ax >= 0 && n >= 3) { hw[ax].encSign = v[0] < 0 ? -1 : 1; hw[ax].pwmSign = v[1] < 0 ? -1 : 1; }
         else if (!strcmp(key, "D_ALPHA")) dAlpha = v[0];
@@ -171,9 +168,9 @@ static void saveAndExit(int sig)
 {
     (void)sig;
     stopAll();
-    fprintf(outFile, "# mode %s, P/I/D X %g %g %g Y %g %g %g, FF X %g %g Y %g %g, VEL X %g %g Y %g %g, VEL_WIN %d\n",
+    fprintf(outFile, "# mode %s, P/I/D X %g %g %g Y %g %g %g, VEL X %g %g Y %g %g, VEL_WIN %d\n",
             mode, ctl[0].P, ctl[0].I, ctl[0].D, ctl[1].P, ctl[1].I, ctl[1].D,
-            ctl[0].KV, ctl[0].KA, ctl[1].KV, ctl[1].KA, ctl[0].VP, ctl[0].VI, ctl[1].VP, ctl[1].VI, velWin);
+            ctl[0].VP, ctl[0].VI, ctl[1].VP, ctl[1].VI, velWin);
     fprintf(outFile, "t,xr,yr,x,y,vxr,vyr,vx,vy,ux,uy\n");
     for (int k = 0; k < nLog; k++) {
         float *d = logd[k];
@@ -222,9 +219,9 @@ int main(int argc, char *argv[])
         if (!outFile) { printf("Cannot write %s\n", outName); return 1; }
         if (getenv("SUDO_UID") && fchown(fileno(outFile), atoi(getenv("SUDO_UID")), atoi(getenv("SUDO_GID")))) printf("Warning: chown failed\n");
     }
-    printf("Mode %s, run %.2f s | X P%g I%g D%g KV%g KA%g | Y P%g I%g D%g KV%g KA%g | sign X %d/%d Y %d/%d\n",
-           mode, runTime, ctl[0].P, ctl[0].I, ctl[0].D, ctl[0].KV, ctl[0].KA,
-           ctl[1].P, ctl[1].I, ctl[1].D, ctl[1].KV, ctl[1].KA,
+    printf("Mode %s, run %.2f s | X P%g I%g D%g | Y P%g I%g D%g | sign X %d/%d Y %d/%d\n",
+           mode, runTime, ctl[0].P, ctl[0].I, ctl[0].D,
+           ctl[1].P, ctl[1].I, ctl[1].D,
            hw[0].encSign, hw[0].pwmSign, hw[1].encSign, hw[1].pwmSign);
     if (geteuid() != 0) printf("Warning: run with sudo, or encoder counts may be lost\n");
 
@@ -256,7 +253,7 @@ int main(int argc, char *argv[])
         if (now - last < LOOPTIME * 1000) continue;
         last += LOOPTIME * 1000;
 
-        float t = k * DT, pos[2], vmeas[2], u[2], ref[2] = {0, 0}, vref[2] = {0, 0}, aref[2] = {0, 0};
+        float t = k * DT, pos[2], vmeas[2], u[2], ref[2] = {0, 0}, vref[2] = {0, 0};
         int j = k < nTraj ? k : nTraj - 1;
         for (int i = 0; i < 2; i++) {
             pos[i] = axisPos(i);
@@ -266,10 +263,10 @@ int main(int argc, char *argv[])
         }
         if (nTraj > 0) {
             ref[0] = traj[j][1]; ref[1] = traj[j][2];
-            if (k < nTraj) { vref[0] = traj[j][3]; vref[1] = traj[j][4]; aref[0] = traj[j][5]; aref[1] = traj[j][6]; }
+            if (k < nTraj) { vref[0] = traj[j][3]; vref[1] = traj[j][4]; }
         }
         for (int i = 0; i < 2; i++) {
-            if (!strcmp(mode, "pos"))      u[i] = positionControl(&ctl[i], pos[i], ref[i], vref[i], aref[i]);
+            if (!strcmp(mode, "pos"))      u[i] = positionControl(&ctl[i], pos[i], ref[i], vref[i]);
             else if (!strcmp(mode, "vel")) u[i] = velocityControl(&ctl[i], vmeas[i], vref[i]);
             else                           u[i] = identDuty;
             writePwm(i, u[i]);

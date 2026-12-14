@@ -13,7 +13,7 @@ mkdir -p "$D"
 FILES="README_제출.md
 AUTO_CONTROL_PROJ.c AUTO_TUNE_PROJ.py AUTO_TUNE_T1.py EVALUATOR.py PROJECT_SCORE.py PLOT_GRAPH_PROJ.py
 XY_CONTROL.c gains.conf motor.txt traj.py plot_xy.py ident.py run_all.sh Makefile make_answer.py
-prep_pi.sh ff_compare.sh pid_compare.sh rehearse.sh flash_pico.py"
+prep_pi.sh pid_compare.sh flash_pico.py"
 for f in $FILES; do
     if [ -f "$f" ]; then cp "$f" "$D/"; else echo "없음 (건너뜀): $f"; fi
 done

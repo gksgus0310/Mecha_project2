@@ -189,7 +189,7 @@ def motor_info():
 
 
 def auto_limits(info):
-    """모터가 따라갈 수 있는 경로 속도·가속도: 출력 KV*(v + tau*a) <= 90 %, 속도는 최고속도의 60 %"""
+    """모터가 따라갈 수 있는 경로 속도·가속도: 필요 출력 100/최고속도*(v + tau*a) <= 90 %, 속도는 최고속도의 60 %"""
     vmax, amax = 4.0, 20.0
     if info:
         vm, tau = info

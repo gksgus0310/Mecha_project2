@@ -22,7 +22,7 @@
 
 - `run_all.sh`: 2~7번(그리고 2단계 예시 2개)을 한 번에 실행하고 그래프까지 그려요 (`make pi` → `traj.py` → `XY_CONTROL` → `plot_xy.py`).
 - `make_answer.py`: 결과 폴더로 1단계 답안지(docx)를 채워요.
-- 1단계 답은 피드포워드 없이(`gains.conf`의 `FF_X`, `FF_Y` = 0 0) PID만으로 냈어요.
+- 제어는 수업에서 배운 PID만 써요 (피드포워드 등 다른 기법 없음).
 
 ### 1차 프로젝트 코드에서 바꾼 것
 
@@ -38,23 +38,23 @@
   - 쓰지 않는 축 PWM 핀을 LOW로 유지
   - 시작할 때 Pico Reset(GPIO25) 펄스로 가상 모터 위치·속도 0
   - 폭주 방지 가드: 출력 40 % 이상인데 0.5 s 동안 엔코더 변화가 없으면 정지
-- `XY_CONTROL.c`: 1차의 위치 PID(조건부 anti-windup, D항 속도 필터 α 0.2)를 2축으로 확장하고, 목표 궤적 파일을 0.01 s마다 따라가게 만들었어요. 속도제어(PI), 피드포워드(KV·목표속도 + KA·목표가속도), 개환 측정(ident) 모드를 추가했어요.
+- `XY_CONTROL.c`: 1차의 위치 PID(조건부 anti-windup, D항 속도 필터 α 0.2)를 2축으로 확장하고, 목표 궤적 파일을 0.01 s마다 따라가게 만들었어요. 속도제어(PI)와 개환 측정(ident) 모드를 추가했어요.
 
 ## 2단계
 
 - 현장용 간단 버전 `simple/`: `xy.c`(제어), `path.py`(경로 → 궤적), `plot.py`(그래프, 오차). 사용법은 `simple/README.md`에 있어요.
 - 전체 툴킷으로도 실행할 수 있어요: `python3 traj.py path "L50,50 L0,25"` → `sudo ./XY_CONTROL pos traj/<이름>.csv` → `python3 plot_xy.py <csv>`
-- 모터가 바뀌면 `sudo ./XY_CONTROL ident 50 3` + `python3 ident.py <csv>`로 최고속도와 시정수를 다시 재고, 피드포워드(KV = 100/최고속도, KA = KV·τ)와 궤적 속도 상한을 그 값에 맞춰요.
+- 모터가 바뀌면 1차 튜너로 PID를 다시 구해 `gains.conf`에 넣어요. `sudo ./XY_CONTROL ident 50 3` + `python3 ident.py <csv>`로 최고속도와 시정수를 재서 궤적 속도 상한을 그 값에 맞춰요.
 - 2단계 결과는 `2단계_결과/` 폴더에 있어요 (있을 때).
 
 ## 보조 파일
 
 | 파일 | 내용 |
 | --- | --- |
-| `ident.py` | 개환 50 % 응답에서 최고속도, 시정수, 피드포워드 값 계산 → `motor.txt` |
+| `ident.py` | 개환 50 % 응답에서 엔코더 부호, 최고속도, 시정수 계산 → `motor.txt` |
 | `plot_xy.py` | 위치/속도-시간, XY 궤적, 윤곽오차 그래프와 CSV |
 | `prep_pi.sh` | Pi 첫 준비 (encoder_fix, 패키지, 빌드, ident) |
-| `ff_compare.sh`, `pid_compare.sh`, `rehearse.sh` | 피드포워드 전후, P/PID/PD 비교, 연습 펌웨어 리허설 |
+| `pid_compare.sh` | P / PID / PD 게인 비교 |
 | `flash_pico.py` | Pico 펌웨어 올리기 (1200 baud 접속으로 BOOTSEL 진입 → uf2 복사) |
 | `sim/` | PC 시뮬레이터 (wiringPi 대체, 개발·사전 확인용). `make sim` |
 | `traj/` | `traj.py`가 만든 목표 궤적 CSV (t, xr, yr, vxr, vyr, axr, ayr) |
