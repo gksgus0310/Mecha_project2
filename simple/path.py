@@ -30,7 +30,14 @@ import numpy as np
 #                        반지름은 (지금 위치 ~ 중심) 거리로 자동. 360이면 한 바퀴, 720이면 두 바퀴
 #   ("W", sec)           그 자리에서 sec초 정지 (예: "각 점에서 1초 멈춰라")
 #   ("S",)               여기서 일단 정지 (매끈하게 이어지는 곳에서도 멈추고 싶을 때)
+#   ("F", "x(t)", "y(t)", t0, t1)   수식 곡선. 식은 문자열, t를 t0 → t1로 (t는 모양용 매개변수, 시간 아님)
+#                        좌표는 절대좌표. 시작점이 지금 위치와 다르면 직선으로 먼저 감.
+#                        함수: sin cos tan exp log sqrt abs sinh cosh tanh, 상수 pi e, 거듭제곱 ** 또는 ^
+#                        뾰족한 점(첨점)이 있는 곡선은 거기서 F를 둘로 나눠 쓰기 (나눈 곳에서 자동 정지)
 PATH = [("L", 50, 50), ("L", 0, 25)]       # 예 1: (0,0)→(50,50)→(0,25)
+# PATH = [("F", "20 - 20*cos(t)", "10*sin(t)", 0, 2 * math.pi)]   # 타원: (0,0) 시작, 중심 (20,0), X 반지름 20, Y 10
+# PATH = [("F", "t", "5*sin(2*pi*t/20)", 0, 40)]                  # 사인파: 진폭 5, 파장 20 mm, x 0 → 40
+# PATH = [("F", "10*cos(t)", "5*sin(2*t)", 0, 2 * math.pi)]       # 8자 (리사주). 시작점 (10,0)까지는 직선
 # PATH = [("A", 10, 0, 360)]               # 예 2: (0,0)에서 시작, 중심 (10,0) 원 (반시계)
 # PATH = [("A", 10, 0, -360)]              # 시계 방향 원
 # PATH = [("L", 5, 0), ("A", 10, 0, 360)]  # 시작점이 (0,0)이 아닌 원: 먼저 원 위 점 (5,0)으로 이동 → 중심 (10,0), 반지름 5
@@ -61,11 +68,38 @@ def trapezoid(L):
     return s, vel, acc
 
 
+F_NAMES = {k: getattr(np, k) for k in ("sin", "cos", "tan", "exp", "log", "sqrt", "abs", "sinh", "cosh", "tanh")}
+F_NAMES.update(pi=math.pi, e=math.e)
+
+
+def curve_xy(cmd, u):
+    """("F", x식, y식, t0, t1)의 점들: 식 문자열에 t 값(배열)을 넣어 계산 (^는 거듭제곱 **로 읽음)"""
+    u = np.asarray(u, float)
+    f = lambda e: np.broadcast_to(eval(str(e).replace("^", "**"), {"__builtins__": {}}, dict(F_NAMES, t=u)), u.shape)
+    return np.stack([f(cmd[1]), f(cmd[2])], axis=-1).astype(float)
+
+
 def segment(p, cmd):
-    """구간 하나(직선 또는 원호)를 만든다.
+    """구간 하나(직선, 원호, 수식 곡선)를 만든다.
     돌려주는 것: (길이 L, 함수 at(s))
       at(s) = 구간 시작에서 거리 s인 곳의 (위치, 단위접선, 곡률벡터)
       곡률벡터: 직선은 0, 원호는 중심 방향 크기 1/r  (목표 가속도의 구심 성분 v²/r 계산에 씀)"""
+    if cmd[0] == "F":                                   # ---- 수식 곡선 ----
+        u = np.linspace(cmd[3], cmd[4], 20001)          # t를 촘촘히 나눠 곡선 위 점 2만 개
+        q = curve_xy(cmd, u)
+        S = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))])   # 점마다 누적 경로 길이
+        d1 = np.gradient(q, u, axis=0)                  # dp/dt
+        d2 = np.gradient(d1, u, axis=0)                 # d²p/dt²
+        sp = np.maximum(np.hypot(*d1.T), 1e-12)[:, None]
+        tan = d1 / sp                                   # 단위접선
+        kap = (d2 - (d2 * tan).sum(1)[:, None] * tan) / sp ** 2   # 곡률벡터 (중심 방향, 크기 1/반지름)
+        kap *= np.minimum(1, 20 / np.maximum(np.hypot(*kap.T), 1e-12))[:, None]   # 반지름 0.05 mm 미만은 제한
+        f = lambda a, s: np.array([np.interp(s, S, a[:, 0]), np.interp(s, S, a[:, 1])])   # 거리 s → 표에서 찾기
+
+        def at(s):
+            tn = f(tan, s)
+            return f(q, s), tn / max(float(np.hypot(*tn)), 1e-12), f(kap, s)
+        return float(S[-1]), at
     if cmd[0] == "L":                                   # ---- 직선 ----
         q = np.array(cmd[1:3], float)                   # 끝점
         L = float(np.hypot(*(q - p)))                   # 길이
@@ -95,13 +129,19 @@ for cmd in PATH:
         if cmd[0] == "W":
             moves.append(("wait", cmd[1]))
         continue
-    L, at = segment(p, cmd)
-    if L < 1e-9:                                        # 길이 0 구간(같은 점으로 이동)은 건너뜀
-        continue
-    if last_tan is not None and np.dot(last_tan, at(0)[1]) < math.cos(math.radians(1)):
-        moves.append(cur); cur = []                     # 앞 구간 끝 방향과 1° 넘게 다르면 꺾임 → 정지
-    cur.append((L, at))
-    p, last_tan = at(L)[0], at(L)[1]                    # 다음 구간은 여기서 시작
+    todo = [cmd]
+    if cmd[0] == "F":                                   # 곡선 시작점이 지금 위치와 다르면 직선으로 먼저
+        q0 = curve_xy(cmd, cmd[3])
+        if np.hypot(*(q0 - p)) > 1e-6:
+            todo = [("L", *q0), cmd]
+    for c in todo:
+        L, at = segment(p, c)
+        if L < 1e-9:                                    # 길이 0 구간(같은 점으로 이동)은 건너뜀
+            continue
+        if last_tan is not None and np.dot(last_tan, at(0)[1]) < math.cos(math.radians(1)):
+            moves.append(cur); cur = []                 # 앞 구간 끝 방향과 1° 넘게 다르면 꺾임 → 정지
+        cur.append((L, at))
+        p, last_tan = at(L)[0], at(L)[1]                # 다음 구간은 여기서 시작
 moves.append(cur)
 
 # ===================================================================================
