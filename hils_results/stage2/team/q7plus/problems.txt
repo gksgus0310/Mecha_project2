@@ -1,0 +1,10 @@
+# 7번 이후: Y 게인 맞춤 (gains.conf POS_Y 251.0 0 12.55)
+q7    | line 0,0 50,50 --vmax 5 --amax 1000
+q9    | line 0,0 50,50 --vmax 5 --amax 10
+q10_a2  | line 0,0 50,50 --vmax 5 --amax 2
+q10_a10 | line 0,0 50,50 --vmax 5 --amax 10
+q10_a50 | line 0,0 50,50 --vmax 5 --amax 50
+q11_a2  | path "L25,25 L50,0 L25,-25 L0,0" --vmax 5 --amax 2
+q11_a50 | path "L25,25 L50,0 L25,-25 L0,0" --vmax 5 --amax 50
+q13_a2  | path "C25,0" --vmax 5 --amax 2
+q13_a50 | path "C25,0" --vmax 5 --amax 50

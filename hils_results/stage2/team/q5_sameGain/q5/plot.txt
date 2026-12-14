@@ -1,0 +1,5 @@
+[20261214_154015_pos_q5] mode pos
+  mode pos, P/I/D X 215.84 0 10.792 Y 215.84 0 10.792, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 0.270, |Y| 0.308 mm; final X 50.000 Y 49.995
+  contour error max 49.1 um, RMS 29.0 um
+  figures: results_s2/team/q5_sameGain/q5/q5_*.png
