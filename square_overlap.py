@@ -7,7 +7,8 @@
 경로 (0,0) → (50,0) → (50,50) → (0,50) → (0,0). 구간마다 사다리꼴 s(t) (traj.trapezoid).
 overlap (0~1): 앞 구간 감속 시간 중 얼마만큼을 다음 구간 가속과 겹치는지.
   0   = 앞 구간이 완전히 멈춘 뒤 출발 (꼭짓점 정지, 윤곽오차 최소, 시간 최대)
-  1   = 앞 구간이 감속을 시작하는 순간 다음 구간 출발 (가장 빠름, 모서리가 가장 둥글게 깎임)
+  1   = 앞 구간이 감속을 시작하는 순간 다음 구간 출발
+  >1  = 감속 시작 전(정속 중)부터 다음 구간 출발 (더 빠르고, 모서리가 더 크게 깎임). 예: 2 → 감속 시간 2배만큼 겹침
 겹치는 동안 두 구간의 변위를 더하므로 (1번 모터가 감속하는 동안 2번 모터가 가속) 모서리가 둥글어진다.
 --points로 다른 다각형도 가능: --points "0,0 25,25 50,0 25,-25 0,0"
 """
@@ -28,7 +29,7 @@ def main():
     ap.add_argument("--name", default=None)
     o = ap.parse_args()
     P = np.array([[float(v) for v in p.split(",")] for p in o.points.split()])
-    ov = min(max(o.overlap, 0.0), 1.0)
+    ov = max(o.overlap, 0.0)
 
     segs, t0 = [], 0.0
     for a, b in zip(P[:-1], P[1:]):
@@ -38,7 +39,7 @@ def main():
         u = (b - a) / L
         td = min(o.vmax, math.sqrt(L * o.amax)) / o.amax          # 감속 시간
         segs.append((t0, T, s, v, acc, u))
-        t0 += T - ov * td                                           # 다음 구간 출발 시각
+        t0 += max(T - ov * td, 0.0)                                 # 다음 구간 출발 시각 (앞 구간 시작보다 앞서지는 않게)
     Tend = segs[-1][0] + segs[-1][1]
     t = np.arange(int(round(Tend / traj.DT)) + 1) * traj.DT
     pos = np.tile(P[0], (len(t), 1)).astype(float)
