@@ -12,7 +12,7 @@
 
 | 문항 | 파일 | 실행 |
 | --- | --- | --- |
-| 1. PID 튜닝 | `AUTO_CONTROL_PROJ.c`, `AUTO_TUNE_T1.py` (1차 튜너, 개선 기준 1 %), `EVALUATOR.py`, `PROJECT_SCORE.py`, `PLOT_GRAPH_PROJ.py` | `make axis1 && TUNE_BUDGET=300 python3 AUTO_TUNE_T1.py` (모터1)<br>`make axis2 && TUNE_BUDGET=300 python3 AUTO_TUNE_T1.py` (모터2)<br>결과: X P 261.1 / I 0 / D 13.055, Y P 227.62 / I 22.762 / D 0 → `gains.conf` |
+| 1. PID 튜닝 | `AUTO_CONTROL_PROJ.c`, `AUTO_TUNE_PROJ.py` (1차 튜너 그대로), `EVALUATOR.py`, `PROJECT_SCORE.py`, `PLOT_GRAPH_PROJ.py` | `make axis1 && python3 AUTO_TUNE_PROJ.py` (모터1)<br>`make axis2 && python3 AUTO_TUNE_PROJ.py` (모터2)<br>결과: X P 261.1 / I 0 / D 0, Y P 227.62 / I 0 / D 0 → `gains.conf` |
 | 2. 위치제어 응답 비교 | `XY_CONTROL.c` (pos 모드), `gains.conf`, `traj.py` | `python3 traj.py step 10 10 --time 3`<br>`sudo ./XY_CONTROL pos traj/step_10_10.csv 1` |
 | 3. 속도제어 응답 비교 | `XY_CONTROL.c` (vel 모드: 속도 PI) | `python3 traj.py velstep 3 3 --time 3`<br>`sudo ./XY_CONTROL vel traj/velstep_3_3.csv 1` |
 | 4. 보간 없는 이송 | `XY_CONTROL.c`, `traj.py step` | `python3 traj.py step 50 50`<br>`sudo ./XY_CONTROL pos traj/step_50_50.csv 0` |
@@ -27,11 +27,7 @@
 ### 1차 프로젝트 코드에서 바꾼 것
 
 - `AUTO_TUNE_PROJ.py`, `EVALUATOR.py`, `PROJECT_SCORE.py`, `PLOT_GRAPH_PROJ.py`: 1차 저장소 최종본(fbdea64)과 같은 파일이에요.
-- `AUTO_TUNE_T1.py`: `AUTO_TUNE_PROJ.py`에서 아래 두 가지만 바꾼 파일이에요 (나머지 규칙과 점수 계산은 그대로).
-  - 164번째 줄 `improvement_threshold` 0.03 → 0.01: "새 최고"와 "실패" 판정 기준을 3 %에서 1 %로 낮춤. 3 %에서는 X의 D(오버슈트 2 % → 0 %, 점수 약 2 % 개선)가 잡음 밴드 안이라 채택되지 않았어요.
-  - 177번째 줄 시간 상한을 환경변수 `TUNE_BUDGET`으로 (기본 60 s). 1단계 답은 `TUNE_BUDGET=300`으로 돌렸고, 튜너가 상한 전에 스스로 끝났어요 (X 4분 37회, Y 2분 10초 20회).
-  - 로그 문구의 "3%"를 "1%"로.
-  - 원본(3 %)으로 돌리면 X P 261.1 / I 0 / D 0, Y P 227.62 / I 0 / D 0이 나와요.
+- `AUTO_TUNE_T1.py` (비교 실험, 답에는 안 씀): 개선 기준을 3 % → 1 %(164번째 줄)로, 시간 상한을 환경변수 `TUNE_BUDGET`(177번째 줄)으로 바꾼 버전. X에 D 13.055, Y에 I 22.762가 붙었지만, Y의 I는 반복 측정으로 보면 잡음 수준이고 보간 경로에서 윤곽오차를 키워서 답은 원본 결과로 냈어요.
 - `AUTO_CONTROL_PROJ.c`: 제어 식, ISR, 기록은 1차 그대로예요. HILS 2축용으로 아래만 추가했어요.
   - `-DAXIS=1/2`로 축 핀 선택 (모터1 또는 모터2)
   - `-DENC_SWAP` (엔코더 A/B 교환 옵션)
