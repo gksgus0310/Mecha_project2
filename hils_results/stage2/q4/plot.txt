@@ -1,0 +1,6 @@
+[20261214_153524_pos_q4_step] mode pos
+  mode pos, P/I/D X 215.84 0 10.792 Y 215.84 0 10.792, VEL X 20 200 Y 20 200, VEL_WIN 5
+  tracking err max |X| 10.000, |Y| 0.000 mm; final X 10.000 Y 0.000
+  X step: final_err 0.000, overshoot_% 0.000, rise_s 1.280, settle_s 1.690
+  contour error max 0.0 um, RMS 0.0 um
+  figures: results_s2/q4/q4_*.png
